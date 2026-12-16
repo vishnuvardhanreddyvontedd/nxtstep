@@ -1,0 +1,11 @@
+{
+  "name": "@nxtstep/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {},
+  "dependencies": {
+    "@nxtstep/api": "*",
+    "@nxtstep/shared": "*",
+    "@nxtstep/validation": "*"
+  }
+}

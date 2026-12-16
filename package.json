@@ -1,0 +1,35 @@
+{
+  "name": "nxtstep",
+  "version": "1.0.0",
+  "description": "NxtStep — AI-powered personal growth, learning, and productivity platform",
+  "private": true,
+  "engines": {
+    "node": ">=20.18.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@nxtstep/web",
+    "dev:mobile": "npm run start --workspace=@nxtstep/mobile",
+    "dev:mobile:android": "npm run android --workspace=@nxtstep/mobile",
+    "dev:mobile:ios": "npm run ios --workspace=@nxtstep/mobile",
+    "build:web": "npm run build --workspace=@nxtstep/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@nxtstep/config": "*",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^10.0.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0",
+    "vitest": "^2.1.8"
+  }
+}
