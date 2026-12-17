@@ -148,6 +148,15 @@ export function RoadmapWorkspace({
         : "Calibrating difficulty & XP...";
   const [taskOverrides, setTaskOverrides] = React.useState<Record<string, Task>>({});
   const [milestoneOverrides, setMilestoneOverrides] = React.useState<Record<string, boolean>>({});
+  const [pendingTaskCounts, setPendingTaskCounts] = React.useState<Record<string, number>>({});
+  const taskQueuesRef = React.useRef<Record<string, Promise<void>>>({});
+  const [prevGoalId, setPrevGoalId] = React.useState<string | null>(selectedGoalId);
+  if (selectedGoalId !== prevGoalId) {
+    setPrevGoalId(selectedGoalId);
+    setTaskOverrides({});
+    setMilestoneOverrides({});
+    setPendingTaskCounts({});
+  }
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [successMsg, setSuccessMsg] = React.useState<string | null>(null);
 
@@ -155,9 +164,11 @@ export function RoadmapWorkspace({
     () =>
       (selectedRoadmap?.tasks ?? []).map((t) => {
         const override = taskOverrides[t.id];
-        return override && override.updatedAt >= t.updatedAt ? override : t;
+        if (!override) return t;
+        if ((pendingTaskCounts[t.id] ?? 0) > 0) return override;
+        return override.updatedAt >= t.updatedAt ? override : t;
       }),
-    [selectedRoadmap?.tasks, taskOverrides],
+    [selectedRoadmap?.tasks, taskOverrides, pendingTaskCounts],
   );
 
   const savedMilestones = React.useMemo(
@@ -264,11 +275,19 @@ export function RoadmapWorkspace({
     setDraftRoadmap(null);
     setSavedPhaseIdx(0);
     setGeneratorOpen(false);
+    setTaskOverrides({});
+    setMilestoneOverrides({});
+    setPendingTaskCounts({});
     setSuccessMsg(
       `Saved "${res.data.goal.title}" with ${res.data.phasesCreated} phases, ${res.data.milestonesCreated} milestones, and ${res.data.tasksCreated} tasks.`,
     );
-    router.push(`/roadmap?goalId=${res.data.goal.id}`);
-    router.refresh();
+    if (selectedGoalId === res.data.goal.id) {
+      React.startTransition(() => {
+        router.refresh();
+      });
+    } else {
+      router.push(`/roadmap?goalId=${res.data.goal.id}`);
+    }
   };
 
   const syncMilestoneOverrideForTasks = (nextTask: Task) => {
@@ -302,7 +321,74 @@ export function RoadmapWorkspace({
     });
   };
 
-  const handleToggleSavedTask = async (task: Task) => {
+  const enqueueSavedTaskMutation = (
+    targetTask: Task,
+    optimisticTask: Task,
+    runAction: () => Promise<{ ok: true; data: Task } | { ok: false; error: string }>,
+  ) => {
+    setErrorMsg(null);
+    setTaskOverrides((prev) => ({ ...prev, [targetTask.id]: optimisticTask }));
+    syncMilestoneOverrideForTasks(optimisticTask);
+    setInspectedTask((prev) =>
+      prev && prev.taskId === targetTask.id ? { ...prev, subtasks: optimisticTask.subtasks } : prev,
+    );
+    setPendingTaskCounts((prev) => ({
+      ...prev,
+      [targetTask.id]: (prev[targetTask.id] ?? 0) + 1,
+    }));
+
+    const prevChain = taskQueuesRef.current[targetTask.id] ?? Promise.resolve();
+    taskQueuesRef.current[targetTask.id] = prevChain.then(async () => {
+      const res = await runAction();
+      let isLastPending = false;
+      setPendingTaskCounts((prev) => {
+        const nextCount = Math.max(0, (prev[targetTask.id] ?? 1) - 1);
+        isLastPending = nextCount === 0;
+        if (nextCount === 0) {
+          const next = { ...prev };
+          delete next[targetTask.id];
+          return next;
+        }
+        return { ...prev, [targetTask.id]: nextCount };
+      });
+
+      if (!res.ok) {
+        if (isLastPending) {
+          setTaskOverrides((prev) => {
+            const copy = { ...prev };
+            delete copy[targetTask.id];
+            return copy;
+          });
+          if (targetTask.milestoneId) {
+            setMilestoneOverrides((prev) => {
+              const copy = { ...prev };
+              delete copy[targetTask.milestoneId!];
+              return copy;
+            });
+          }
+          setInspectedTask((prev) =>
+            prev && prev.taskId === targetTask.id
+              ? { ...prev, subtasks: targetTask.subtasks }
+              : prev,
+          );
+        }
+        setErrorMsg(res.error);
+        return;
+      }
+
+      if (isLastPending) {
+        setTaskOverrides((prev) => ({ ...prev, [res.data.id]: res.data }));
+        setInspectedTask((prev) =>
+          prev && prev.taskId === res.data.id ? { ...prev, subtasks: res.data.subtasks } : prev,
+        );
+        React.startTransition(() => {
+          router.refresh();
+        });
+      }
+    });
+  };
+
+  const handleToggleSavedTask = (task: Task) => {
     const nextComplete = task.status !== "completed";
     const nowIso = new Date().toISOString();
     const optimisticTask: Task = {
@@ -312,36 +398,12 @@ export function RoadmapWorkspace({
       updatedAt: nowIso,
     };
 
-    setErrorMsg(null);
-    setTaskOverrides((prev) => ({ ...prev, [task.id]: optimisticTask }));
-    syncMilestoneOverrideForTasks(optimisticTask);
-
-    const res = await toggleDashboardTaskAction(task.id, nextComplete);
-
-    if (!res.ok) {
-      setTaskOverrides((prev) => {
-        const copy = { ...prev };
-        delete copy[task.id];
-        return copy;
-      });
-      if (task.milestoneId) {
-        setMilestoneOverrides((prev) => {
-          const copy = { ...prev };
-          delete copy[task.milestoneId!];
-          return copy;
-        });
-      }
-      setErrorMsg(res.error);
-      return;
-    }
-
-    setTaskOverrides((prev) => ({ ...prev, [res.data.id]: res.data }));
-    React.startTransition(() => {
-      router.refresh();
-    });
+    enqueueSavedTaskMutation(task, optimisticTask, () =>
+      toggleDashboardTaskAction(task.id, nextComplete),
+    );
   };
 
-  const handleToggleSavedSubtask = async (taskId: string, subtaskId: string) => {
+  const handleToggleSavedSubtask = (taskId: string, subtaskId: string) => {
     const targetTask = savedTasks.find((t) => t.id === taskId);
     if (!targetTask) return;
 
@@ -364,42 +426,9 @@ export function RoadmapWorkspace({
       updatedAt: nowIso,
     };
 
-    setErrorMsg(null);
-    setTaskOverrides((prev) => ({ ...prev, [taskId]: optimisticTask }));
-    syncMilestoneOverrideForTasks(optimisticTask);
-    setInspectedTask((prev) =>
-      prev && prev.taskId === taskId ? { ...prev, subtasks: nextSubtasks } : prev,
+    enqueueSavedTaskMutation(targetTask, optimisticTask, () =>
+      toggleDashboardSubtaskAction(taskId, subtaskId),
     );
-
-    const res = await toggleDashboardSubtaskAction(taskId, subtaskId);
-
-    if (!res.ok) {
-      setTaskOverrides((prev) => {
-        const copy = { ...prev };
-        delete copy[taskId];
-        return copy;
-      });
-      if (targetTask.milestoneId) {
-        setMilestoneOverrides((prev) => {
-          const copy = { ...prev };
-          delete copy[targetTask.milestoneId!];
-          return copy;
-        });
-      }
-      setInspectedTask((prev) =>
-        prev && prev.taskId === taskId ? { ...prev, subtasks: targetTask.subtasks } : prev,
-      );
-      setErrorMsg(res.error);
-      return;
-    }
-
-    setTaskOverrides((prev) => ({ ...prev, [res.data.id]: res.data }));
-    setInspectedTask((prev) =>
-      prev && prev.taskId === res.data.id ? { ...prev, subtasks: res.data.subtasks } : prev,
-    );
-    React.startTransition(() => {
-      router.refresh();
-    });
   };
 
   const toggleMilestoneExpand = (key: string, defaultExpanded = false) => {

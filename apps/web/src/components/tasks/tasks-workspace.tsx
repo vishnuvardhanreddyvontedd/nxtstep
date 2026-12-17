@@ -106,11 +106,20 @@ export function TasksWorkspace({
   const router = useRouter();
   const todayIso = React.useMemo(() => toIsoDate(), []);
 
+  const [pendingTaskCounts, setPendingTaskCounts] = React.useState<Record<string, number>>({});
+  const taskQueuesRef = React.useRef<Record<string, Promise<void>>>({});
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
   const [prevInitialTasks, setPrevInitialTasks] = React.useState<Task[]>(initialTasks);
   if (initialTasks !== prevInitialTasks) {
     setPrevInitialTasks(initialTasks);
-    setTasks(initialTasks);
+    setTasks((prevLocal) => {
+      const localMap = new Map(prevLocal.map((t) => [t.id, t]));
+      return initialTasks.map((serverTask) =>
+        (pendingTaskCounts[serverTask.id] ?? 0) > 0
+          ? (localMap.get(serverTask.id) ?? serverTask)
+          : serverTask,
+      );
+    });
   }
   const [history] = React.useState<EnrichedCompletionHistory[]>(initialHistory);
 
@@ -263,7 +272,52 @@ export function TasksWorkspace({
     router.refresh();
   };
 
-  const handleToggleComplete = async (task: Task) => {
+  const enqueueTaskSync = (
+    task: Task,
+    optimisticTask: Task,
+    runAction: () => Promise<{ ok: true; data: Task } | { ok: false; error: string }>,
+    onSuccessMsg?: (updated: Task) => string | null,
+  ) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setTasks((prev) => prev.map((t) => (t.id === task.id ? optimisticTask : t)));
+    setPendingTaskCounts((prev) => ({ ...prev, [task.id]: (prev[task.id] ?? 0) + 1 }));
+
+    const prevChain = taskQueuesRef.current[task.id] ?? Promise.resolve();
+    taskQueuesRef.current[task.id] = prevChain.then(async () => {
+      const res = await runAction();
+      let isLastPending = false;
+      setPendingTaskCounts((prev) => {
+        const nextCount = Math.max(0, (prev[task.id] ?? 1) - 1);
+        isLastPending = nextCount === 0;
+        if (nextCount === 0) {
+          const next = { ...prev };
+          delete next[task.id];
+          return next;
+        }
+        return { ...prev, [task.id]: nextCount };
+      });
+
+      if (!res.ok) {
+        if (isLastPending) {
+          setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
+        }
+        setErrorMsg(res.error);
+        return;
+      }
+
+      if (isLastPending) {
+        setTasks((prev) => prev.map((t) => (t.id === res.data.id ? res.data : t)));
+        const msg = onSuccessMsg?.(res.data);
+        if (msg) setSuccessMsg(msg);
+        React.startTransition(() => {
+          router.refresh();
+        });
+      }
+    });
+  };
+
+  const handleToggleComplete = (task: Task) => {
     const nextStatus: TaskStatus = task.status === "completed" ? "todo" : "completed";
     const nowIso = new Date().toISOString();
     const optimisticTask: Task = {
@@ -273,28 +327,18 @@ export function TasksWorkspace({
       updatedAt: nowIso,
     };
 
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? optimisticTask : t)));
-
-    const res = await updateTaskAction(task.id, { status: nextStatus });
-
-    if (!res.ok) {
-      setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
-      setErrorMsg(res.error);
-      return;
-    }
-
-    setTasks((prev) => prev.map((t) => (t.id === res.data.id ? res.data : t)));
-    if (nextStatus === "completed") {
-      setSuccessMsg(`Completed "${res.data.title}" (+${res.data.xpReward} XP).`);
-    }
-    React.startTransition(() => {
-      router.refresh();
-    });
+    enqueueTaskSync(
+      task,
+      optimisticTask,
+      () => updateTaskAction(task.id, { status: nextStatus }),
+      (updated) =>
+        updated.status === "completed"
+          ? `Completed "${updated.title}" (+${updated.xpReward} XP).`
+          : null,
+    );
   };
 
-  const handleToggleSubtask = async (task: Task, subtaskId: string) => {
+  const handleToggleSubtask = (task: Task, subtaskId: string) => {
     const nextSubtasks = task.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st,
     );
@@ -314,28 +358,18 @@ export function TasksWorkspace({
       updatedAt: nowIso,
     };
 
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? optimisticTask : t)));
-
-    const res = await toggleDashboardSubtaskAction(task.id, subtaskId);
-
-    if (!res.ok) {
-      setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
-      setErrorMsg(res.error);
-      return;
-    }
-
-    setTasks((prev) => prev.map((t) => (t.id === res.data.id ? res.data : t)));
-    if (task.status !== "completed" && res.data.status === "completed") {
-      setSuccessMsg(`Completed all steps for "${res.data.title}" (+${res.data.xpReward} XP).`);
-    }
-    React.startTransition(() => {
-      router.refresh();
-    });
+    enqueueTaskSync(
+      task,
+      optimisticTask,
+      () => toggleDashboardSubtaskAction(task.id, subtaskId),
+      (updated) =>
+        task.status !== "completed" && updated.status === "completed"
+          ? `Completed all steps for "${updated.title}" (+${updated.xpReward} XP).`
+          : null,
+    );
   };
 
-  const handleStatusChange = async (task: Task, status: TaskStatus) => {
+  const handleStatusChange = (task: Task, status: TaskStatus) => {
     const nowIso = new Date().toISOString();
     const optimisticTask: Task = {
       ...task,
@@ -344,21 +378,7 @@ export function TasksWorkspace({
       updatedAt: nowIso,
     };
 
-    setErrorMsg(null);
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? optimisticTask : t)));
-
-    const res = await updateTaskAction(task.id, { status });
-
-    if (!res.ok) {
-      setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
-      setErrorMsg(res.error);
-      return;
-    }
-
-    setTasks((prev) => prev.map((t) => (t.id === res.data.id ? res.data : t)));
-    React.startTransition(() => {
-      router.refresh();
-    });
+    enqueueTaskSync(task, optimisticTask, () => updateTaskAction(task.id, { status }));
   };
 
   const handleDelete = async (taskId: string) => {

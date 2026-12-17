@@ -69,7 +69,7 @@ export function DashboardShell({
         React.startTransition(() => {
           router.refresh();
         });
-      }, 250);
+      }, 650);
     };
 
     const channel = supabase
@@ -209,7 +209,7 @@ export function DashboardShell({
       </aside>
 
       {/* Main Column */}
-      <div className="flex flex-1 flex-col lg:pl-64">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
             <Button
@@ -253,7 +253,7 @@ export function DashboardShell({
           </div>
         ) : null}
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

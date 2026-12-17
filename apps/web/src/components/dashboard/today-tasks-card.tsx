@@ -24,6 +24,8 @@ export function TodayTasksCard({ initialTasks }: { initialTasks: Task[] }) {
   const router = useRouter();
   const [localOverrides, setLocalOverrides] = React.useState<Record<string, Task>>({});
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const taskQueuesRef = React.useRef<Record<string, Promise<void>>>({});
+  const pendingCountsRef = React.useRef<Record<string, number>>({});
 
   const tasks = initialTasks.map((serverTask) => {
     const override = localOverrides[serverTask.id];
@@ -36,7 +38,7 @@ export function TodayTasksCard({ initialTasks }: { initialTasks: Task[] }) {
   const completedCount = tasks.filter((t) => t.status === "completed").length;
   const progressPercent = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
 
-  const handleToggle = async (task: Task) => {
+  const handleToggle = (task: Task) => {
     const nextComplete = task.status !== "completed";
     const nowIso = new Date().toISOString();
     const optimisticTask: Task = {
@@ -48,22 +50,41 @@ export function TodayTasksCard({ initialTasks }: { initialTasks: Task[] }) {
 
     setErrorMsg(null);
     setLocalOverrides((prev) => ({ ...prev, [task.id]: optimisticTask }));
+    pendingCountsRef.current[task.id] = (pendingCountsRef.current[task.id] ?? 0) + 1;
 
-    const res = await toggleDashboardTaskAction(task.id, nextComplete);
+    const prevChain = taskQueuesRef.current[task.id] ?? Promise.resolve();
+    taskQueuesRef.current[task.id] = prevChain.then(async () => {
+      try {
+        const res = await toggleDashboardTaskAction(task.id, nextComplete);
+        pendingCountsRef.current[task.id] = Math.max(
+          0,
+          (pendingCountsRef.current[task.id] ?? 1) - 1,
+        );
 
-    if (!res.ok) {
-      setLocalOverrides((prev) => {
-        const next = { ...prev };
-        delete next[task.id];
-        return next;
-      });
-      setErrorMsg(res.error);
-      return;
-    }
+        if (!res.ok) {
+          if (pendingCountsRef.current[task.id] === 0) {
+            setLocalOverrides((prev) => {
+              const next = { ...prev };
+              delete next[task.id];
+              return next;
+            });
+          }
+          setErrorMsg(res.error);
+          return;
+        }
 
-    setLocalOverrides((prev) => ({ ...prev, [res.data.id]: res.data }));
-    React.startTransition(() => {
-      router.refresh();
+        if (pendingCountsRef.current[task.id] === 0) {
+          setLocalOverrides((prev) => ({ ...prev, [res.data.id]: res.data }));
+          React.startTransition(() => {
+            router.refresh();
+          });
+        }
+      } catch {
+        pendingCountsRef.current[task.id] = Math.max(
+          0,
+          (pendingCountsRef.current[task.id] ?? 1) - 1,
+        );
+      }
     });
   };
 
