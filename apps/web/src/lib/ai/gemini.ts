@@ -5,9 +5,10 @@ import type { GenerateRoadmapRequest } from "@nxtstep/validation";
 import { z } from "zod";
 import { getGeminiApiKey } from "@/lib/env.server";
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
-const FALLBACK_MODELS = ["gemini-3.5-flash"] as const;
+const DEFAULT_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite"] as const;
 const DEFAULT_TIMEOUT_MS = 45_000;
+const PER_ATTEMPT_TIMEOUT_MS = 22_000;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -253,6 +254,14 @@ export async function generateStructuredJson<TSchema extends z.ZodType>(options:
 
     for (let i = 0; i < candidateModels.length; i++) {
       const model = candidateModels[i]!;
+      const hasNext = i < candidateModels.length - 1;
+      const attemptController = new AbortController();
+      const attemptTimer = hasNext
+        ? setTimeout(() => attemptController.abort(), PER_ATTEMPT_TIMEOUT_MS)
+        : null;
+      const onOverallAbort = () => attemptController.abort();
+      controller.signal.addEventListener("abort", onOverallAbort, { once: true });
+
       try {
         response = await ai.models.generateContent({
           model,
@@ -264,21 +273,30 @@ export async function generateStructuredJson<TSchema extends z.ZodType>(options:
             thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
             responseMimeType: "application/json",
             responseJsonSchema: jsonSchema,
-            abortSignal: controller.signal,
+            abortSignal: attemptController.signal,
           },
         });
         break;
       } catch (err) {
         lastError = err;
-        const hasNext = i < candidateModels.length - 1;
-        if (hasNext && !controller.signal.aborted && isTransientHighDemandError(err)) {
+        const attemptTimedOut = attemptController.signal.aborted && !controller.signal.aborted;
+        if (
+          hasNext &&
+          !controller.signal.aborted &&
+          (attemptTimedOut || isTransientHighDemandError(err))
+        ) {
           console.warn(
-            `[NxtStep Gemini] Model ${model} returned transient unavailability; retrying next candidate`,
+            `[NxtStep Gemini] Model ${model} failed (${attemptTimedOut ? "timeout" : "high demand"}); trying fallback ${candidateModels[i + 1]}`,
           );
-          await sleep(1000 * (i + 1));
+          if (!attemptTimedOut) {
+            await sleep(400);
+          }
           continue;
         }
         throw err;
+      } finally {
+        if (attemptTimer) clearTimeout(attemptTimer);
+        controller.signal.removeEventListener("abort", onOverallAbort);
       }
     }
 
