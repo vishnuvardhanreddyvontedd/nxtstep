@@ -12,6 +12,8 @@ import {
   type AiMessageRow,
 } from "@/lib/data/mappers";
 
+export const maxDuration = 60;
+
 const CONVERSATION_SELECT = "id, user_id, goal_id, title, created_at, updated_at";
 const MESSAGE_SELECT =
   "id, conversation_id, user_id, role, content, suggested_actions, recommended_resources, created_at";
