@@ -1,2 +1,4 @@
-// Supabase client and shared API helpers will be exported here.
-export {};
+export * from "./client";
+export * from "./errors";
+export * from "./services";
+export * from "./types";
