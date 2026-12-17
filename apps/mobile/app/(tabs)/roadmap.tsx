@@ -21,6 +21,7 @@ import {
   SectionHeader,
 } from "@/components/design-system";
 import { useMobileTheme } from "@/components/theme-provider";
+import { useMobileRealtimeSync } from "@/hooks/use-supabase-realtime";
 import { useMobileAuth } from "@/lib/auth-context";
 import {
   fetchMobileRoadmap,
@@ -105,6 +106,14 @@ export default function MobileRoadmapScreen() {
     React.useCallback(() => {
       void load();
     }, [load]),
+  );
+
+  useMobileRealtimeSync(
+    userId,
+    [{ table: "tasks" }, { table: "milestones" }, { table: "roadmap_phases" }, { table: "goals" }],
+    () => {
+      void load();
+    },
   );
 
   const applyTaskListToBundle = (

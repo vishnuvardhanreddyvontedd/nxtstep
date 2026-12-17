@@ -19,6 +19,7 @@ import {
   SectionHeader,
 } from "@/components/design-system";
 import { useMobileTheme } from "@/components/theme-provider";
+import { useMobileRealtimeSync } from "@/hooks/use-supabase-realtime";
 import { useMobileAuth } from "@/lib/auth-context";
 import {
   createMobileGoal,
@@ -88,6 +89,10 @@ export default function MobileGoalsScreen() {
       active = false;
     };
   }, [userId]);
+
+  useMobileRealtimeSync(userId, [{ table: "goals" }], () => {
+    void load();
+  });
 
   const handleCreateGoal = async () => {
     if (!session?.user.id) return;

@@ -52,6 +52,11 @@ const STATUS_LABELS: Record<GoalStatus, string> = {
 export function GoalsManager({ initialGoals }: { initialGoals: Goal[] }) {
   const router = useRouter();
   const [goals, setGoals] = React.useState<Goal[]>(initialGoals);
+  const [prevInitialGoals, setPrevInitialGoals] = React.useState<Goal[]>(initialGoals);
+  if (initialGoals !== prevInitialGoals) {
+    setPrevInitialGoals(initialGoals);
+    setGoals(initialGoals);
+  }
   const [filter, setFilter] = React.useState<FilterStatus>("all");
   const [formMode, setFormMode] = React.useState<"closed" | "create" | "edit">("closed");
   const [editingGoal, setEditingGoal] = React.useState<Goal | null>(null);

@@ -27,6 +27,7 @@ import {
   TaskCard,
 } from "@/components/design-system";
 import { useMobileTheme } from "@/components/theme-provider";
+import { useMobileRealtimeSync } from "@/hooks/use-supabase-realtime";
 import { useMobileAuth } from "@/lib/auth-context";
 import {
   createMobileTask,
@@ -115,6 +116,10 @@ export default function MobileTasksScreen() {
       void load();
     }, [load]),
   );
+
+  useMobileRealtimeSync(userId, [{ table: "tasks" }], () => {
+    void load();
+  });
 
   const openTaskDetail = (task: Task) => {
     setSelectedTask(task);

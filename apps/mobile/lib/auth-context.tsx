@@ -1,6 +1,7 @@
 import type { UserProfile } from "@nxtstep/shared";
 import type { Session } from "@supabase/supabase-js";
 import * as React from "react";
+import { useMobileRealtimeSync } from "@/hooks/use-supabase-realtime";
 import { mapProfileRow, type ProfileRow } from "./mappers";
 import { getMobileSupabaseClient } from "./supabase";
 
@@ -57,6 +58,10 @@ export function MobileAuthProvider({ children }: { children: React.ReactNode }) 
     if (!userId) return;
     await loadProfileForUser(userId);
   }, [userId, loadProfileForUser]);
+
+  useMobileRealtimeSync(userId, [{ table: "profiles", filterColumn: "id" }], () => {
+    void refreshProfile();
+  });
 
   React.useEffect(() => {
     let active = true;
