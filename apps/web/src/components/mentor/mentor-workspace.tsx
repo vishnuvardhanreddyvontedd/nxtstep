@@ -330,7 +330,7 @@ export function MentorWorkspace({
                             NxtStep Mentor
                           </div>
                         ) : null}
-                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                        <p className="whitespace-pre-wrap break-words">{msg.content}</p>
 
                         {!isUser && msg.suggestedActions.length > 0 ? (
                           <div className="mt-3 space-y-1.5 border-t border-border/70 pt-3">
