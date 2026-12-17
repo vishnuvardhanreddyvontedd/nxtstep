@@ -5,6 +5,8 @@ import { buildRoadmapPrompt, generateStructuredJson } from "@/lib/ai/gemini";
 import { enforceUserRateLimit } from "@/lib/ai/rate-limit";
 import { getApiRequestAuth } from "@/lib/auth/api-auth";
 
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   try {
     const auth = await getApiRequestAuth(request);
