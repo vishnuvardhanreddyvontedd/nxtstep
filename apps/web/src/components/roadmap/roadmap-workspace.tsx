@@ -696,7 +696,7 @@ export function RoadmapWorkspace({
             </div>
 
             {/* Phase Stepper Pills */}
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            <div className="mt-4 flex flex-wrap gap-2">
               {draftRoadmap.phases.map((phase, idx) => {
                 const active = idx === safeDraftPhaseIdx;
                 return (
@@ -918,7 +918,7 @@ export function RoadmapWorkspace({
           ) : (
             <div className="space-y-4">
               {/* Phase Switcher Pills */}
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex flex-wrap gap-2">
                 {savedPhases.map((phase, idx) => {
                   const pMilestones = savedMilestones.filter((m) => m.phaseId === phase.id);
                   const pDone = pMilestones.filter((m) => m.isCompleted).length;
