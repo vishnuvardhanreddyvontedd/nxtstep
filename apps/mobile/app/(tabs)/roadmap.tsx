@@ -51,8 +51,24 @@ export default function MobileRoadmapScreen() {
     String(profile?.dailyMinutesAvailable ?? 60),
   );
   const [generating, setGenerating] = React.useState(false);
+  const [genStageIdx, setGenStageIdx] = React.useState(0);
   const [draftRoadmap, setDraftRoadmap] = React.useState<GeneratedRoadmap | null>(null);
   const [savingDraft, setSavingDraft] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!generating) return;
+    const timer = setInterval(() => {
+      setGenStageIdx((prev) => (prev + 1) % 3);
+    }, 2200);
+    return () => clearInterval(timer);
+  }, [generating]);
+
+  const generationStageText =
+    genStageIdx === 0
+      ? "Researching curriculum..."
+      : genStageIdx === 1
+        ? "Structuring phases & subtasks..."
+        : "Calibrating difficulty & XP...";
 
   const userId = session?.user.id;
 
@@ -281,6 +297,7 @@ export default function MobileRoadmapScreen() {
       return;
     }
 
+    setGenStageIdx(0);
     setGenerating(true);
     try {
       const roadmap = await generateMobileRoadmap(session.access_token, parsed.data);
@@ -935,6 +952,7 @@ export default function MobileRoadmapScreen() {
               {profile?.learningStyle ?? "hands_on"} style
             </Text>
           </View>
+          {generating ? <Badge label={generationStageText} tone="progress" /> : null}
           <PrimaryButton label="Generate Plan" loading={generating} onPress={handleGenerate} />
         </View>
       </BottomSheet>

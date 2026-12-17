@@ -37,9 +37,10 @@ export async function POST(request: NextRequest) {
       systemInstruction,
       userPrompt,
       schema: aiGeneratedRoadmapSchema,
-      model: process.env.GEMINI_ROADMAP_MODEL?.trim() || "gemini-3.5-flash",
-      timeoutMs: 55_000,
+      model: process.env.GEMINI_ROADMAP_MODEL?.trim() || "gemini-3.5-flash-lite",
+      timeoutMs: 45_000,
       temperature: 0.45,
+      maxOutputTokens: 3600,
     });
 
     return NextResponse.json({

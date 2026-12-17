@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { NxtStepApiError } from "@nxtstep/api";
 import type { AiRole, MentorContext } from "@nxtstep/shared";
 import type { GenerateRoadmapRequest } from "@nxtstep/validation";
@@ -83,9 +83,9 @@ export function buildRoadmapPrompt(input: GenerateRoadmapRequest): {
     "- Scale depth organically to the topic breadth and timeline: short focused goals (1-3 weeks) use 2-3 phases; medium 30-60 day goals use 3-5 phases; comprehensive job-ready or multi-technology goals (60+ days) use 4-6 distinct phases (e.g. Foundations, Core Engineering, Data & Persistence, Auth/Testing/Security, Capstone & Deployment).",
     "- Vary milestones per phase (2 to 4 concrete milestones) and tasks per milestone (2 to 5 varied, hands-on tasks) naturally based on what each milestone actually requires.",
     "- Assign each task an honest difficulty: 'easy' (environment setup, docs reading, focused drills), 'medium' (building components, CRUD endpoints, core exercises), 'hard' (relational DBs, auth, testing suites, state/architecture), or 'expert' (end-to-end capstone, performance/security hardening, CI/CD deployment).",
-    "- Include 2 to 5 concise, actionable subtasks ONLY for multi-step tasks that naturally break down into concrete sub-steps; use an empty subtasks array [] for simple single-step tasks.",
-    "- Keep estimatedMinutes realistic for dailyMinutesAvailable and advance dayOffset progressively.",
-    "- Include real, well-known official documentation or learning resource titles (no fabricated URLs).",
+    "- Include 2 to 4 crisp, actionable subtasks (3-7 words each) ONLY for multi-step tasks that naturally break down into sub-steps; use [] for simple single-step tasks.",
+    "- Keep descriptions sharp (1 concise sentence), set realistic estimatedMinutes, and advance dayOffset progressively.",
+    "- Include 1-2 real, well-known official documentation or resource titles (no fabricated URLs).",
   ].join(" ");
 
   const lines = [
@@ -234,6 +234,7 @@ export async function generateStructuredJson<TSchema extends z.ZodType>(options:
   temperature?: number;
   timeoutMs?: number;
   model?: string;
+  maxOutputTokens?: number;
 }): Promise<z.infer<TSchema>> {
   const apiKey = getGeminiApiKey();
   const ai = new GoogleGenAI({ apiKey });
@@ -243,11 +244,7 @@ export async function generateStructuredJson<TSchema extends z.ZodType>(options:
 
   const primaryModel = options.model ?? DEFAULT_MODEL;
   const knownModels = [DEFAULT_MODEL, ...FALLBACK_MODELS];
-  const candidateModels = [
-    primaryModel,
-    ...knownModels.filter((m) => m !== primaryModel),
-    primaryModel,
-  ];
+  const candidateModels = [primaryModel, ...knownModels.filter((m) => m !== primaryModel)];
   const jsonSchema = toGeminiJsonSchema(options.schema);
 
   try {
@@ -263,6 +260,8 @@ export async function generateStructuredJson<TSchema extends z.ZodType>(options:
           config: {
             systemInstruction: options.systemInstruction,
             temperature: options.temperature ?? 0.4,
+            maxOutputTokens: options.maxOutputTokens,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
             responseMimeType: "application/json",
             responseJsonSchema: jsonSchema,
             abortSignal: controller.signal,

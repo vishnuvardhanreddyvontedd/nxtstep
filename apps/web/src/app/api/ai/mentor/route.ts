@@ -189,6 +189,8 @@ export async function POST(request: NextRequest) {
       userPrompt,
       schema: aiMentorResponseSchema,
       temperature: 0.5,
+      timeoutMs: 25_000,
+      maxOutputTokens: 1024,
     });
 
     // 5. Persist assistant message & bump conversation timestamp

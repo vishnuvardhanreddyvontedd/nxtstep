@@ -129,7 +129,23 @@ export function RoadmapWorkspace({
   const [inspectedTask, setInspectedTask] = React.useState<InspectedTaskDetail | null>(null);
   const [attachGoalId, setAttachGoalId] = React.useState<string>(selectedGoalId ?? "");
   const [generating, setGenerating] = React.useState(false);
+  const [genStageIdx, setGenStageIdx] = React.useState(0);
   const [saving, setSaving] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!generating) return;
+    const timer = setInterval(() => {
+      setGenStageIdx((prev) => (prev + 1) % 3);
+    }, 2200);
+    return () => clearInterval(timer);
+  }, [generating]);
+
+  const generationLabel =
+    genStageIdx === 0
+      ? "Researching curriculum..."
+      : genStageIdx === 1
+        ? "Structuring phases & subtasks..."
+        : "Calibrating difficulty & XP...";
   const [taskOverrides, setTaskOverrides] = React.useState<Record<string, Task>>({});
   const [milestoneOverrides, setMilestoneOverrides] = React.useState<Record<string, boolean>>({});
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
@@ -172,6 +188,7 @@ export function RoadmapWorkspace({
   const handleGenerate = async (values: GenerateRoadmapRequest) => {
     setErrorMsg(null);
     setSuccessMsg(null);
+    setGenStageIdx(0);
     setGenerating(true);
 
     try {
@@ -588,7 +605,7 @@ export function RoadmapWorkspace({
                       {generating ? (
                         <>
                           <Loader2 className="size-4 animate-spin" />
-                          Generating Plan...
+                          {generationLabel}
                         </>
                       ) : (
                         <>
@@ -1041,7 +1058,7 @@ export function RoadmapWorkspace({
                                               : `Complete "${task.title}"`
                                           }
                                           className={cn(
-                                            "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors",
+                                            "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-150 active:scale-75",
                                             isTaskDone
                                               ? "border-primary bg-primary text-primary-foreground"
                                               : "border-input bg-card hover:border-primary",
