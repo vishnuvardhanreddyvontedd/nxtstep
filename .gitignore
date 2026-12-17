@@ -17,6 +17,7 @@ next-env.d.ts
 
 # Expo / React Native
 apps/mobile/.expo/
+apps/mobile/.expo-verify/
 apps/mobile/dist/
 apps/mobile/web-build/
 *.jks
@@ -29,7 +30,9 @@ apps/mobile/web-build/
 # Build outputs & caches
 dist/
 build/
+coverage/
 .turbo/
+.vercel/
 *.tsbuildinfo
 
 # Logs

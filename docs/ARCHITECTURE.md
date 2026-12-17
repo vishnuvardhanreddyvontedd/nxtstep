@@ -1,6 +1,6 @@
 # NxtStep Architecture
 
-> **Tagline:** Build. Plan. Progress.  
+> **Tagline:** Search. Plan. Progress.  
 > **Scope:** Production architecture blueprint for the NxtStep monorepo (`apps/web`, `apps/mobile`, `packages/*`, and `supabase/`).
 
 ---
@@ -58,7 +58,10 @@ The repository uses **npm workspaces** configured in the root `package.json` (`"
 packages/config        (tsconfig, ESLint, Prettier — dev/config only)
        ^
        |
-packages/shared        (Pure TypeScript types, enums, constants, pure utilities)
+packages/design-tokens (Platform-independent colors, typography, layout, motion, contracts)
+       ^
+       |
+packages/shared        (Pure TypeScript types, enums, constants, analytics, gamification)
        ^
        |
 packages/validation    (Zod schemas importing types/constants from @nxtstep/shared)
@@ -76,6 +79,8 @@ apps/web  apps/mobile
 
 - **`packages/config` (`@nxtstep/config`)**
   - Shared `tsconfig.base.json`, ESLint flat config, and Prettier configuration.
+- **`packages/design-tokens` (`@nxtstep/design-tokens`)**
+  - Zero runtime dependencies. Light/dark semantic color palettes, typography scales, spacing/radii/elevation metrics, animation durations, and platform-independent component contracts (`getProgressRingGeometry`, `getAvatarInitials`, `getPriorityBadgeTone`).
 - **`packages/shared` (`@nxtstep/shared`)**
   - Zero runtime platform dependencies.
   - Domain entities (`UserProfile`, `Goal`, `RoadmapPhase`, `Milestone`, `Task`, `DailyActivity`, `XpTransaction`, `Achievement`, `AiConversation`, `AiMessage`, `UserPreferences`).
@@ -120,10 +125,11 @@ apps/web  apps/mobile
 
 ### Route Structure (`app/`)
 
-- **`_layout.tsx`:** Root provider tree (Auth session listener, theme provider, safe area, stack navigator)
-- **`(auth)/`:** Login, registration, password reset, onboarding
-- **`(tabs)/`:** Native bottom tab navigation (Dashboard, Goals, Tasks, Mentor, Profile/Analytics)
-- **`goals/`, `roadmap/`, `tasks/`:** Stack detail and creation/editing screens
+- **`_layout.tsx`:** Root provider tree (Auth session listener, theme provider + `user_preferences.theme` sync, safe area, stack navigator)
+- **`(auth)/`:** Login and registration
+- **`onboarding.tsx`:** Guided mobile onboarding flow
+- **`(tabs)/`:** Native bottom tab navigation (`Dashboard`, `Roadmap`, `Tasks`, `Mentor`, `Profile` with progress, 7-day activity chart, achievements & settings sheets)
+- **`goals/index.tsx`:** Goal management list and status/edit action sheets
 
 ### Monorepo Metro Configuration
 

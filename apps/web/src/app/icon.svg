@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <mask id="nxtstep-icon-holes">
+      <rect width="100" height="100" fill="white" />
+      <circle cx="30" cy="71" r="2.1" fill="black" />
+      <circle cx="70" cy="29.8" r="4.2" fill="black" />
+    </mask>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#08080A" />
+  <g mask="url(#nxtstep-icon-holes)">
+    <path
+      d="M 30 71 L 30 30.5 L 70 71"
+      stroke="#FFFFFF"
+      stroke-width="9.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 70 71 L 70 30"
+      stroke="#5B4EE8"
+      stroke-width="9.6"
+      stroke-linecap="round"
+    />
+    <circle cx="70" cy="29.8" r="9.8" fill="#5B4EE8" />
+  </g>
+</svg>
