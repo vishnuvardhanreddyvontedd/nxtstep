@@ -1,7 +1,25 @@
+import { FeaturesSection } from "@/components/landing/features-section";
+import { LandingFooter } from "@/components/landing/footer";
+import { HeroSection } from "@/components/landing/hero-section";
+import { HowItWorksSection } from "@/components/landing/how-it-works";
+import { InteractiveRoadmapDemo } from "@/components/landing/interactive-roadmap-demo";
+import { LandingNavbar } from "@/components/landing/navbar";
+import { PricingAndCtaSection } from "@/components/landing/pricing-cta";
+import { WorkspacePreview } from "@/components/landing/workspace-preview";
+
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <h1 className="text-2xl font-semibold">NxtStep</h1>
-    </main>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <LandingNavbar />
+      <main className="flex-1">
+        <HeroSection />
+        <InteractiveRoadmapDemo />
+        <WorkspacePreview />
+        <FeaturesSection />
+        <HowItWorksSection />
+        <PricingAndCtaSection />
+      </main>
+      <LandingFooter />
+    </div>
   );
 }
