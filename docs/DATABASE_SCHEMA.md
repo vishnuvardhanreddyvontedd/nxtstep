@@ -36,6 +36,7 @@ Located in `supabase/migrations/`:
 2. [`202612170002_rls_and_auth_triggers.sql`](../supabase/migrations/202612170002_rls_and_auth_triggers.sql) — Enables RLS on all 13 tables using `(SELECT auth.uid())`, adds the `on_auth_user_created` signup trigger (`handle_new_user`), and provisions the private `avatars` storage bucket with folder-scoped policies.
 3. [`202612170003_seed_achievements.sql`](../supabase/migrations/202612170003_seed_achievements.sql) — Seeds the 8 built-in achievement definitions idempotently.
 4. [`202612170004_task_difficulty_and_subtasks.sql`](../supabase/migrations/202612170004_task_difficulty_and_subtasks.sql) — Adds `difficulty` (`easy`/`medium`/`hard`/`expert`) and `subtasks` (`jsonb`) columns to `public.tasks` for difficulty-scaled XP and interactive sub-steps.
+5. [`202612170005_enable_realtime.sql`](../supabase/migrations/202612170005_enable_realtime.sql) — Enables Supabase Realtime replication (`supabase_realtime`) on user progress tables for live web ↔ mobile sync.
 
 ---
 
@@ -79,6 +80,7 @@ Located in `supabase/migrations/`:
    2. `supabase/migrations/202612170002_rls_and_auth_triggers.sql`
    3. `supabase/migrations/202612170003_seed_achievements.sql`
    4. `supabase/migrations/202612170004_task_difficulty_and_subtasks.sql`
+   5. `supabase/migrations/202612170005_enable_realtime.sql`
 3. Verify under **Table Editor** and **Authentication → Policies** that all 13 tables exist and show RLS enabled.
 
 ### Option B — Supabase CLI

@@ -107,6 +107,11 @@ export function TasksWorkspace({
   const todayIso = React.useMemo(() => toIsoDate(), []);
 
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
+  const [prevInitialTasks, setPrevInitialTasks] = React.useState<Task[]>(initialTasks);
+  if (initialTasks !== prevInitialTasks) {
+    setPrevInitialTasks(initialTasks);
+    setTasks(initialTasks);
+  }
   const [history] = React.useState<EnrichedCompletionHistory[]>(initialHistory);
 
   const [search, setSearch] = React.useState("");

@@ -21,6 +21,7 @@ import {
   TaskCard,
 } from "@/components/design-system";
 import { useMobileTheme } from "@/components/theme-provider";
+import { useMobileRealtimeSync } from "@/hooks/use-supabase-realtime";
 import { useMobileAuth } from "@/lib/auth-context";
 import { fetchMobileDashboard, toggleMobileTask, type MobileDashboardBundle } from "@/lib/data";
 
@@ -79,6 +80,14 @@ export default function MobileDashboardScreen() {
       void load();
       void refreshProfile();
     }, [load, refreshProfile]),
+  );
+
+  useMobileRealtimeSync(
+    userId,
+    [{ table: "tasks" }, { table: "goals" }, { table: "daily_activity" }],
+    () => {
+      void load();
+    },
   );
 
   const handleToggleTask = async (taskId: string, currentlyDone: boolean) => {
