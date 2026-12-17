@@ -124,11 +124,17 @@ export default function MobileRoadmapScreen() {
     }, [load]),
   );
 
+  const taskQueuesRef = React.useRef<Record<string, Promise<void>>>({});
+  const pendingCountsRef = React.useRef<Record<string, number>>({});
+
   useMobileRealtimeSync(
     userId,
     [{ table: "tasks" }, { table: "milestones" }, { table: "roadmap_phases" }, { table: "goals" }],
     () => {
-      void load();
+      const hasPending = Object.values(pendingCountsRef.current).some((c) => c > 0);
+      if (!hasPending) {
+        void load();
+      }
     },
   );
 
@@ -190,9 +196,62 @@ export default function MobileRoadmapScreen() {
     }
   };
 
-  const handleToggleTask = async (task: Task) => {
-    if (!session?.user.id || !bundle) return;
+  const enqueueMobileTaskMutation = (
+    targetTask: Task,
+    optimisticTask: Task,
+    runMutation: () => Promise<Task>,
+    errorLabel: string,
+  ) => {
+    if (!bundle) return;
     const prevBundle = bundle;
+    setErrorMsg(null);
+    setBundle((prev) =>
+      applyTaskListToBundle(
+        prev,
+        (prev?.tasks ?? []).map((t) => (t.id === targetTask.id ? optimisticTask : t)),
+        targetTask.milestoneId,
+      ),
+    );
+    setInspectedTask((prev) => (prev && prev.id === targetTask.id ? optimisticTask : prev));
+
+    pendingCountsRef.current[targetTask.id] = (pendingCountsRef.current[targetTask.id] ?? 0) + 1;
+    const prevChain = taskQueuesRef.current[targetTask.id] ?? Promise.resolve();
+
+    taskQueuesRef.current[targetTask.id] = prevChain.then(async () => {
+      try {
+        const updated = await runMutation();
+        pendingCountsRef.current[targetTask.id] = Math.max(
+          0,
+          (pendingCountsRef.current[targetTask.id] ?? 1) - 1,
+        );
+        if (pendingCountsRef.current[targetTask.id] === 0) {
+          setBundle((prev) =>
+            applyTaskListToBundle(
+              prev,
+              (prev?.tasks ?? []).map((t) => (t.id === updated.id ? updated : t)),
+              updated.milestoneId,
+            ),
+          );
+          setInspectedTask((prev) => (prev && prev.id === updated.id ? updated : prev));
+          void refreshProfile();
+        }
+      } catch (err) {
+        pendingCountsRef.current[targetTask.id] = Math.max(
+          0,
+          (pendingCountsRef.current[targetTask.id] ?? 1) - 1,
+        );
+        if (pendingCountsRef.current[targetTask.id] === 0) {
+          setBundle(prevBundle);
+          setInspectedTask((prev) => (prev && prev.id === targetTask.id ? targetTask : prev));
+        }
+        setErrorMsg(err instanceof Error ? err.message : errorLabel);
+      }
+    });
+  };
+
+  const handleToggleTask = (task: Task) => {
+    if (!session?.user.id || !bundle) return;
+    const userIdNow = session.user.id;
     const nextComplete = task.status !== "completed";
     const optimisticTask: Task = {
       ...task,
@@ -200,40 +259,20 @@ export default function MobileRoadmapScreen() {
       completedAt: nextComplete ? new Date().toISOString() : null,
     };
 
-    setErrorMsg(null);
-    setBundle((prev) =>
-      applyTaskListToBundle(
-        prev,
-        (prev?.tasks ?? []).map((t) => (t.id === task.id ? optimisticTask : t)),
-        task.milestoneId,
-      ),
+    enqueueMobileTaskMutation(
+      task,
+      optimisticTask,
+      () => toggleMobileTask(userIdNow, task.id, nextComplete),
+      "Could not update task.",
     );
-    setInspectedTask((prev) => (prev && prev.id === task.id ? optimisticTask : prev));
-
-    try {
-      const updated = await toggleMobileTask(session.user.id, task.id, nextComplete);
-      setBundle((prev) =>
-        applyTaskListToBundle(
-          prev,
-          (prev?.tasks ?? []).map((t) => (t.id === updated.id ? updated : t)),
-          updated.milestoneId,
-        ),
-      );
-      setInspectedTask((prev) => (prev && prev.id === updated.id ? updated : prev));
-      void refreshProfile();
-    } catch (err) {
-      setBundle(prevBundle);
-      setInspectedTask((prev) => (prev && prev.id === task.id ? task : prev));
-      setErrorMsg(err instanceof Error ? err.message : "Could not update task.");
-    }
   };
 
-  const handleToggleSubtask = async (taskId: string, subtaskId: string) => {
+  const handleToggleSubtask = (taskId: string, subtaskId: string) => {
     if (!session?.user.id || !bundle) return;
+    const userIdNow = session.user.id;
     const targetTask = bundle.tasks.find((t) => t.id === taskId);
     if (!targetTask) return;
 
-    const prevBundle = bundle;
     const nextSubtasks = targetTask.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st,
     );
@@ -252,32 +291,12 @@ export default function MobileRoadmapScreen() {
         nextStatus === "completed" ? (targetTask.completedAt ?? new Date().toISOString()) : null,
     };
 
-    setErrorMsg(null);
-    setBundle((prev) =>
-      applyTaskListToBundle(
-        prev,
-        (prev?.tasks ?? []).map((t) => (t.id === taskId ? optimisticTask : t)),
-        targetTask.milestoneId,
-      ),
+    enqueueMobileTaskMutation(
+      targetTask,
+      optimisticTask,
+      () => toggleMobileTaskSubtask(userIdNow, taskId, subtaskId),
+      "Could not update subtask.",
     );
-    setInspectedTask((prev) => (prev && prev.id === taskId ? optimisticTask : prev));
-
-    try {
-      const updated = await toggleMobileTaskSubtask(session.user.id, taskId, subtaskId);
-      setBundle((prev) =>
-        applyTaskListToBundle(
-          prev,
-          (prev?.tasks ?? []).map((t) => (t.id === updated.id ? updated : t)),
-          updated.milestoneId,
-        ),
-      );
-      setInspectedTask((prev) => (prev && prev.id === updated.id ? updated : prev));
-      void refreshProfile();
-    } catch (err) {
-      setBundle(prevBundle);
-      setInspectedTask((prev) => (prev && prev.id === taskId ? targetTask : prev));
-      setErrorMsg(err instanceof Error ? err.message : "Could not update subtask.");
-    }
   };
 
   const handleGenerate = async () => {
@@ -906,8 +925,8 @@ export default function MobileRoadmapScreen() {
               label={
                 inspectedTask.status === "completed" ? "Mark Incomplete" : "Complete Task (+XP)"
               }
-              onPress={async () => {
-                await handleToggleTask(inspectedTask);
+              onPress={() => {
+                handleToggleTask(inspectedTask);
                 setInspectedTask(null);
               }}
             />

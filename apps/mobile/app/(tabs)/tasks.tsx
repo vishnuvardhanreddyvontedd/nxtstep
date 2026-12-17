@@ -192,9 +192,58 @@ export default function MobileTasksScreen() {
     }
   };
 
-  const handleToggle = async (task: Task) => {
-    if (!session?.user.id) return;
+  const taskQueuesRef = React.useRef<Record<string, Promise<void>>>({});
+  const pendingCountsRef = React.useRef<Record<string, number>>({});
+
+  const enqueueTaskMutation = (
+    targetTask: Task,
+    optimisticTask: Task,
+    runMutation: () => Promise<Task>,
+    errorLabel: string,
+  ) => {
     const prevTasks = tasks;
+    setErrorMsg(null);
+    setTasks((prev) => prev.map((t) => (t.id === targetTask.id ? optimisticTask : t)));
+    if (selectedTask?.id === targetTask.id) {
+      setSelectedTask(optimisticTask);
+    }
+
+    pendingCountsRef.current[targetTask.id] = (pendingCountsRef.current[targetTask.id] ?? 0) + 1;
+    const prevChain = taskQueuesRef.current[targetTask.id] ?? Promise.resolve();
+
+    taskQueuesRef.current[targetTask.id] = prevChain.then(async () => {
+      try {
+        const updated = await runMutation();
+        pendingCountsRef.current[targetTask.id] = Math.max(
+          0,
+          (pendingCountsRef.current[targetTask.id] ?? 1) - 1,
+        );
+        if (pendingCountsRef.current[targetTask.id] === 0) {
+          setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+          if (selectedTask?.id === updated.id) {
+            setSelectedTask(updated);
+          }
+          void refreshProfile();
+        }
+      } catch (err) {
+        pendingCountsRef.current[targetTask.id] = Math.max(
+          0,
+          (pendingCountsRef.current[targetTask.id] ?? 1) - 1,
+        );
+        if (pendingCountsRef.current[targetTask.id] === 0) {
+          setTasks(prevTasks);
+          if (selectedTask?.id === targetTask.id) {
+            setSelectedTask(targetTask);
+          }
+        }
+        setErrorMsg(err instanceof Error ? err.message : errorLabel);
+      }
+    });
+  };
+
+  const handleToggle = (task: Task) => {
+    if (!session?.user.id) return;
+    const userIdNow = session.user.id;
     const nextComplete = task.status !== "completed";
     const optimisticTask: Task = {
       ...task,
@@ -202,34 +251,20 @@ export default function MobileTasksScreen() {
       completedAt: nextComplete ? new Date().toISOString() : null,
     };
 
-    setErrorMsg(null);
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? optimisticTask : t)));
-    if (selectedTask?.id === task.id) {
-      setSelectedTask(optimisticTask);
-    }
-
-    try {
-      const updated = await toggleMobileTask(session.user.id, task.id, nextComplete);
-      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-      if (selectedTask?.id === updated.id) {
-        setSelectedTask(updated);
-      }
-      void refreshProfile();
-    } catch (err) {
-      setTasks(prevTasks);
-      if (selectedTask?.id === task.id) {
-        setSelectedTask(task);
-      }
-      setErrorMsg(err instanceof Error ? err.message : "Could not toggle task.");
-    }
+    enqueueTaskMutation(
+      task,
+      optimisticTask,
+      () => toggleMobileTask(userIdNow, task.id, nextComplete),
+      "Could not toggle task.",
+    );
   };
 
-  const handleToggleSubtask = async (taskId: string, subtaskId: string) => {
+  const handleToggleSubtask = (taskId: string, subtaskId: string) => {
     if (!session?.user.id) return;
+    const userIdNow = session.user.id;
     const targetTask = tasks.find((t) => t.id === taskId);
     if (!targetTask) return;
 
-    const prevTasks = tasks;
     const nextSubtasks = targetTask.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st,
     );
@@ -248,26 +283,12 @@ export default function MobileTasksScreen() {
         nextStatus === "completed" ? (targetTask.completedAt ?? new Date().toISOString()) : null,
     };
 
-    setErrorMsg(null);
-    setTasks((prev) => prev.map((t) => (t.id === taskId ? optimisticTask : t)));
-    if (selectedTask?.id === taskId) {
-      setSelectedTask(optimisticTask);
-    }
-
-    try {
-      const updated = await toggleMobileTaskSubtask(session.user.id, taskId, subtaskId);
-      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-      if (selectedTask?.id === updated.id) {
-        setSelectedTask(updated);
-      }
-      void refreshProfile();
-    } catch (err) {
-      setTasks(prevTasks);
-      if (selectedTask?.id === taskId) {
-        setSelectedTask(targetTask);
-      }
-      setErrorMsg(err instanceof Error ? err.message : "Could not toggle subtask.");
-    }
+    enqueueTaskMutation(
+      targetTask,
+      optimisticTask,
+      () => toggleMobileTaskSubtask(userIdNow, taskId, subtaskId),
+      "Could not toggle subtask.",
+    );
   };
 
   const handleCreate = async () => {
