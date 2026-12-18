@@ -5,7 +5,13 @@ import { useRouter, type Href } from "expo-router";
 import * as React from "react";
 import { Keyboard, Pressable, ScrollView, Text, View, type TextInput } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card, ErrorState, Input, PrimaryButton } from "@/components/design-system";
+import {
+  Card,
+  DiagonalMeshHeader,
+  ErrorState,
+  Input,
+  PrimaryButton,
+} from "@/components/design-system";
 import { NxtStepBrand } from "@/components/NxtStepLogo";
 import { useMobileTheme } from "@/components/theme-provider";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
@@ -13,7 +19,7 @@ import { getMobileSupabaseClient } from "@/lib/supabase";
 
 export default function MobileLoginScreen() {
   const router = useRouter();
-  const { colors } = useMobileTheme();
+  const { colors, mode } = useMobileTheme();
   const insets = useSafeAreaInsets();
   const { keyboardInset, onContainerLayout } = useKeyboardInset();
 
@@ -57,6 +63,7 @@ export default function MobileLoginScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <View onLayout={onContainerLayout} style={{ flex: 1 }}>
+        <DiagonalMeshHeader height={180} isDark={mode === "dark"} />
         <ScrollView
           ref={scrollRef}
           style={{ flex: 1 }}

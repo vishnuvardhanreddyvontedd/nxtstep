@@ -50,7 +50,8 @@ export default async function DashboardPage() {
   return (
     <PageTransition className="mx-auto max-w-6xl space-y-6">
       {/* Greeting & Active Goal Header */}
-      <div className="flex flex-col gap-4 rounded-[20px] border border-border bg-card p-5 shadow-[0_1px_2px_rgba(23,23,23,0.03),0_4px_12px_rgba(23,23,23,0.02)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="relative flex flex-col gap-4 overflow-hidden rounded-[20px] border border-border bg-card p-5 shadow-[0_2px_6px_rgba(23,23,23,0.04),0_12px_32px_rgba(23,23,23,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_10px_28px_rgba(0,0,0,0.34)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div aria-hidden="true" className="nxt-mesh-strip absolute inset-x-0 top-0 h-1" />
         <div className="space-y-1.5">
           <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
             Welcome back, {firstName}
@@ -66,11 +67,25 @@ export default async function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <Link href="/roadmap" className={buttonVariants({ variant: "default", size: "sm" })}>
+          <Link
+            href="/roadmap"
+            className={buttonVariants({
+              variant: "default",
+              size: "sm",
+              className: "rounded-full",
+            })}
+          >
             <Map className="size-4" />
             AI Roadmap
           </Link>
-          <Link href="/goals" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Link
+            href="/goals"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "rounded-full",
+            })}
+          >
             <Target className="size-4" />
             Manage Goals
           </Link>

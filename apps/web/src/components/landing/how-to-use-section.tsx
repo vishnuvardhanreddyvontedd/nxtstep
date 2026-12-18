@@ -7,9 +7,9 @@ import {
   Bot,
   CheckSquare,
   ChevronDown,
-  Compass,
   Flag,
   Map,
+  Route,
   Smartphone,
   Target,
 } from "lucide-react";
@@ -113,22 +113,13 @@ export function HowToUseSection() {
           >
             <span
               className={cn(
-                "relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors",
+                "flex size-9 shrink-0 items-center justify-center rounded-full transition-colors",
                 open
                   ? "bg-white/20 text-white"
                   : "bg-primary/12 text-primary group-hover:bg-primary group-hover:text-primary-foreground",
               )}
             >
-              <Compass className="size-4" />
-              {!open ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-0.5 -right-0.5 flex size-2.5 items-center justify-center"
-                >
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex size-2 rounded-full bg-primary" />
-                </span>
-              ) : null}
+              <Route className="size-4" />
             </span>
 
             <div className="pr-1">
