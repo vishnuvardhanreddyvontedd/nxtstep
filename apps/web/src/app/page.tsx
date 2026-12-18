@@ -2,6 +2,7 @@ import { FeaturesSection } from "@/components/landing/features-section";
 import { LandingFooter } from "@/components/landing/footer";
 import { HeroSection } from "@/components/landing/hero-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works";
+import { HowToUseSection } from "@/components/landing/how-to-use-section";
 import { InteractiveRoadmapDemo } from "@/components/landing/interactive-roadmap-demo";
 import { LandingNavbar } from "@/components/landing/navbar";
 import { PricingAndCtaSection } from "@/components/landing/pricing-cta";
@@ -15,6 +16,7 @@ export default function HomePage() {
         <HeroSection />
         <InteractiveRoadmapDemo />
         <WorkspacePreview />
+        <HowToUseSection />
         <FeaturesSection />
         <HowItWorksSection />
         <PricingAndCtaSection />
