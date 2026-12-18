@@ -2,7 +2,6 @@
 
 import type { Task } from "@nxtstep/shared";
 import { Check, CheckSquare, Map, Plus } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import {
@@ -14,6 +13,7 @@ import {
   CardTitle,
   EmptyState,
   ErrorState,
+  PendingLink,
   ProgressBar,
   buttonVariants,
 } from "@/components/design-system";
@@ -100,9 +100,12 @@ export function TodayTasksCard({ initialTasks }: { initialTasks: Task[] }) {
             <span className="text-xs font-medium text-muted-foreground tabular-nums">
               {completedCount}/{tasks.length} done ({progressPercent}%)
             </span>
-            <Link href="/tasks" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <PendingLink
+              href="/tasks"
+              className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+            >
               View All
-            </Link>
+            </PendingLink>
           </div>
         </div>
         <ProgressBar value={progressPercent} tone="mint" className="mt-2" />
@@ -118,17 +121,28 @@ export function TodayTasksCard({ initialTasks }: { initialTasks: Task[] }) {
             description="Generate an AI roadmap for your goal or add your next focus task."
             action={
               <div className="flex flex-wrap justify-center gap-2">
-                <Link
+                <PendingLink
                   href="/roadmap"
-                  className={buttonVariants({ variant: "default", size: "sm" })}
+                  className={buttonVariants({
+                    variant: "default",
+                    size: "sm",
+                    className: "rounded-full",
+                  })}
                 >
                   <Map className="size-3.5" />
                   Generate Roadmap
-                </Link>
-                <Link href="/tasks" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                </PendingLink>
+                <PendingLink
+                  href="/tasks"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "rounded-full",
+                  })}
+                >
                   <Plus className="size-3.5" />
                   Add Task
-                </Link>
+                </PendingLink>
               </div>
             }
           />

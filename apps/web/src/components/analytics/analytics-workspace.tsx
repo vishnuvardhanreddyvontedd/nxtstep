@@ -17,7 +17,6 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
-import Link from "next/link";
 import * as React from "react";
 import {
   Area,
@@ -39,6 +38,7 @@ import {
   CardTitle,
   EmptyState,
   PageTransition,
+  PendingLink,
   ProgressBar,
   SectionHeader,
   buttonVariants,
@@ -137,7 +137,7 @@ export function AnalyticsWorkspace({
         title="Analytics & Gamification"
         description="Track daily momentum, weekly consistency, monthly output, XP progression, and milestone achievements."
         action={
-          <Link
+          <PendingLink
             href="/tasks"
             className={buttonVariants({
               variant: "outline",
@@ -146,7 +146,7 @@ export function AnalyticsWorkspace({
             })}
           >
             Log Today&apos;s Tasks
-          </Link>
+          </PendingLink>
         }
       />
 
@@ -729,12 +729,16 @@ export function AnalyticsWorkspace({
                 title="No goals tracked yet"
                 description="Create a goal to monitor milestone completion and task progress."
                 action={
-                  <Link
+                  <PendingLink
                     href="/goals"
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className: "rounded-full",
+                    })}
                   >
                     Create Goal
-                  </Link>
+                  </PendingLink>
                 }
               />
             ) : (

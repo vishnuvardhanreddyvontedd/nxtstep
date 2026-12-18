@@ -1,6 +1,6 @@
 import { nativeFontFaces } from "@nxtstep/design-tokens";
 import { getLevelProgress } from "@nxtstep/shared";
-import { useFocusEffect, useRouter, type Href } from "expo-router";
+import { useFocusEffect, type Href } from "expo-router";
 import { CheckCircle2, Flame, Map, Target, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
@@ -22,13 +22,14 @@ import {
   TaskCard,
 } from "@/components/design-system";
 import { useMobileTheme } from "@/components/theme-provider";
+import { useNavLoading } from "@/hooks/use-nav-loading";
 import { useMobileRealtimeSync } from "@/hooks/use-supabase-realtime";
 import { useMobileAuth } from "@/lib/auth-context";
 import { fetchMobileDashboard, toggleMobileTask, type MobileDashboardBundle } from "@/lib/data";
 
 export default function MobileDashboardScreen() {
-  const router = useRouter();
   const { colors } = useMobileTheme();
+  const { isPending, navigate } = useNavLoading();
   const { session, profile, refreshProfile } = useMobileAuth();
 
   const [bundle, setBundle] = React.useState<MobileDashboardBundle | null>(null);
@@ -258,16 +259,18 @@ export default function MobileDashboardScreen() {
                 <PrimaryButton
                   label="AI Roadmap"
                   size="sm"
+                  loading={isPending("roadmap")}
                   icon={<Map size={15} color={colors.primaryForeground} />}
-                  onPress={() => router.push("/(tabs)/roadmap" as Href)}
+                  onPress={() => navigate("roadmap", "/(tabs)/roadmap" as Href)}
                 />
               </View>
               <View style={{ flex: 1 }}>
                 <SecondaryButton
                   label="Manage Goals"
                   size="sm"
+                  loading={isPending("goals")}
                   icon={<Target size={15} color={colors.textPrimary} />}
-                  onPress={() => router.push("/goals" as Href)}
+                  onPress={() => navigate("goals", "/goals" as Href)}
                 />
               </View>
             </View>
@@ -288,7 +291,8 @@ export default function MobileDashboardScreen() {
                   <PrimaryButton
                     label="Open Roadmap"
                     size="sm"
-                    onPress={() => router.push("/(tabs)/roadmap" as Href)}
+                    loading={isPending("roadmap-empty")}
+                    onPress={() => navigate("roadmap-empty", "/(tabs)/roadmap" as Href)}
                   />
                 }
               />
@@ -307,7 +311,7 @@ export default function MobileDashboardScreen() {
                       dueLabel: task.dueDate ? `Due ${task.dueDate}` : null,
                     }}
                     onToggle={() => handleToggleTask(task.id, task.status === "completed")}
-                    onPress={() => router.push("/(tabs)/tasks" as Href)}
+                    onPress={() => navigate(`task-${task.id}`, "/(tabs)/tasks" as Href)}
                   />
                 ))}
               </View>
@@ -327,7 +331,7 @@ export default function MobileDashboardScreen() {
                     progressPercent: primaryGoal.progressPercent,
                     targetDate: primaryGoal.targetDate,
                   }}
-                  onPress={() => router.push("/goals" as Href)}
+                  onPress={() => navigate("primary-goal", "/goals" as Href)}
                 />
               </>
             ) : null}

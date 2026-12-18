@@ -14,6 +14,7 @@ export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 export { Input, SearchInput, Textarea } from "../ui/input";
 export { BottomSheet, Modal } from "../ui/modal";
 export { NavigationItem } from "../ui/navigation-item";
+export { PendingLink } from "../ui/pending-link";
 export { Progress, ProgressBar, ProgressRing } from "../ui/progress";
 export { SectionHeader } from "../ui/section-header";
 export { Skeleton } from "../ui/skeleton";

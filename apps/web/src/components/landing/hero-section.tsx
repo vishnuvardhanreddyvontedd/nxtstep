@@ -13,7 +13,7 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
-import Link from "next/link";
+import { PendingLink } from "@/components/ui/pending-link";
 
 const MOBILE_SUBTASKS = [
   { id: "m1", title: "Wire custom hook cleanup", done: true },
@@ -110,13 +110,13 @@ export function HeroSection() {
               transition={{ duration: 0.28, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-wrap items-center gap-3 pt-1"
             >
-              <Link
+              <PendingLink
                 href="/register"
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-semibold text-background shadow-[0_6px_18px_rgba(23,23,23,0.18)] transition-all hover:-translate-y-0.5 hover:opacity-90"
               >
                 Start building free
                 <ChevronRight className="size-4" />
-              </Link>
+              </PendingLink>
               <a
                 href="#roadmap-demo"
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border/90 bg-card/90 px-5 text-sm font-medium text-foreground shadow-xs backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-card"

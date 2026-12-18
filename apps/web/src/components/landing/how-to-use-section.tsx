@@ -13,7 +13,7 @@ import {
   Smartphone,
   Target,
 } from "lucide-react";
-import Link from "next/link";
+import { PendingLink } from "@/components/ui/pending-link";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -252,13 +252,13 @@ export function HowToUseSection() {
                       <span className="font-heading text-sm font-semibold text-foreground">
                         Ready to build your roadmap?
                       </span>
-                      <Link
+                      <PendingLink
                         href="/register"
                         className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                       >
                         Start Free
                         <ArrowRight className="size-3.5" />
-                      </Link>
+                      </PendingLink>
                       <button
                         type="button"
                         onClick={() => setOpen(false)}

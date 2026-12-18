@@ -1,6 +1,5 @@
 import { ArrowRight, Check } from "lucide-react";
-import Link from "next/link";
-import { SectionHeader } from "@/components/design-system";
+import { PendingLink, SectionHeader } from "@/components/design-system";
 import { cn } from "@/lib/utils";
 
 const PLANS = [
@@ -99,7 +98,7 @@ export function PricingAndCtaSection() {
                   </ul>
                 </div>
 
-                <Link
+                <PendingLink
                   href={plan.href}
                   className={cn(
                     "mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-medium transition-all",
@@ -110,7 +109,7 @@ export function PricingAndCtaSection() {
                 >
                   {plan.ctaLabel}
                   <ArrowRight className="size-4" />
-                </Link>
+                </PendingLink>
               </div>
             ))}
           </div>
@@ -133,19 +132,19 @@ export function PricingAndCtaSection() {
               consistent across desktop and mobile.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
+              <PendingLink
                 href="/register"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#F7F6F2] px-7 text-sm font-semibold text-[#171717] transition-opacity hover:opacity-90"
               >
                 Create free workspace
                 <ArrowRight className="size-4" />
-              </Link>
-              <Link
+              </PendingLink>
+              <PendingLink
                 href="/login"
-                className="inline-flex h-12 items-center justify-center rounded-full border border-white/25 px-6 text-sm font-medium text-[#F7F6F2] transition-colors hover:bg-white/10"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-sm font-medium text-[#F7F6F2] transition-colors hover:bg-white/10"
               >
                 Sign in
-              </Link>
+              </PendingLink>
             </div>
           </div>
         </div>

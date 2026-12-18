@@ -41,6 +41,7 @@ import {
   SectionHeader,
 } from "@/components/design-system";
 import { useMobileTheme, type MobileThemePreference } from "@/components/theme-provider";
+import { useNavLoading } from "@/hooks/use-nav-loading";
 import { useMobileAuth } from "@/lib/auth-context";
 import {
   fetchMobileProgressBundle,
@@ -73,6 +74,7 @@ const STYLE_OPTIONS: { value: LearningStyle; label: string }[] = [
 export default function MobileProfileScreen() {
   const router = useRouter();
   const { colors, mode, preference, setPreference } = useMobileTheme();
+  const { isPending, navigate } = useNavLoading();
   const { profile, session, refreshProfile, signOut } = useMobileAuth();
 
   const [progress, setProgress] = React.useState<MobileProgressBundle | null>(null);
@@ -250,7 +252,8 @@ export default function MobileProfileScreen() {
     try {
       await signOut();
       router.replace("/(auth)/login" as Href);
-    } finally {
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not sign out.");
       setSigningOut(false);
     }
   };
@@ -474,8 +477,9 @@ export default function MobileProfileScreen() {
           <SecondaryButton
             label="Manage Goals"
             size="lg"
+            loading={isPending("goals")}
             icon={<Target size={16} color={colors.textPrimary} />}
-            onPress={() => router.push("/goals" as Href)}
+            onPress={() => navigate("goals", "/goals" as Href)}
           />
 
           <SecondaryButton

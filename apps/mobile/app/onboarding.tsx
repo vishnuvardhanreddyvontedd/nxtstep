@@ -74,7 +74,6 @@ export default function MobileOnboardingScreen() {
       router.replace("/(tabs)/dashboard" as Href);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to save onboarding.");
-    } finally {
       setSaving(false);
     }
   };

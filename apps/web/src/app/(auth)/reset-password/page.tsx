@@ -15,6 +15,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [redirecting, setRedirecting] = React.useState(false);
 
   const {
     register,
@@ -37,6 +38,7 @@ export default function ResetPasswordPage() {
       return;
     }
 
+    setRedirecting(true);
     router.push("/dashboard");
     router.refresh();
   };
@@ -83,11 +85,16 @@ export default function ResetPasswordPage() {
             ) : null}
           </div>
 
-          <Button type="submit" variant="default" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? (
+          <Button
+            type="submit"
+            variant="default"
+            className="w-full"
+            disabled={isSubmitting || redirecting}
+          >
+            {isSubmitting || redirecting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Updating password...
+                {redirecting ? "Opening dashboard..." : "Updating password..."}
               </>
             ) : (
               <>

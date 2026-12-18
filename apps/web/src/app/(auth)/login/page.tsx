@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginInput } from "@nxtstep/validation";
 import { ArrowRight, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { PendingLink } from "@/components/ui/pending-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -18,6 +18,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo");
   const callbackError = searchParams.get("error");
+  const [redirecting, setRedirecting] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(
     callbackError === "auth_callback_failed"
       ? "Authentication link expired or was invalid. Please try again."
@@ -50,6 +51,7 @@ function LoginForm() {
       redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
         ? redirectTo
         : "/dashboard";
+    setRedirecting(true);
     router.push(safeRedirect);
     router.refresh();
   };
@@ -85,12 +87,12 @@ function LoginForm() {
               <label htmlFor="password" className="text-sm font-medium text-foreground">
                 Password
               </label>
-              <Link
+              <PendingLink
                 href="/forgot-password"
-                className="text-xs font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
                 Forgot password?
-              </Link>
+              </PendingLink>
             </div>
             <Input
               id="password"
@@ -104,11 +106,16 @@ function LoginForm() {
             ) : null}
           </div>
 
-          <Button type="submit" variant="default" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? (
+          <Button
+            type="submit"
+            variant="default"
+            className="w-full"
+            disabled={isSubmitting || redirecting}
+          >
+            {isSubmitting || redirecting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Signing in...
+                {redirecting ? "Opening workspace..." : "Signing in..."}
               </>
             ) : (
               <>
@@ -121,9 +128,12 @@ function LoginForm() {
 
         <p className="mt-5 text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-primary hover:underline">
+          <PendingLink
+            href="/register"
+            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+          >
             Sign up
-          </Link>
+          </PendingLink>
         </p>
       </CardContent>
     </Card>
