@@ -43,6 +43,7 @@ import {
   CardTitle,
   ErrorState,
   Input,
+  Modal,
   PageTransition,
   PrimaryButton,
   SecondaryButton,
@@ -100,6 +101,7 @@ export function SettingsWorkspace({
   const [prefsBusy, setPrefsBusy] = React.useState(false);
   const [exportBusy, setExportBusy] = React.useState(false);
   const [signOutAllBusy, setSignOutAllBusy] = React.useState(false);
+  const [confirmSignOutAllOpen, setConfirmSignOutAllOpen] = React.useState(false);
 
   const [statusMessage, setStatusMessage] = React.useState<string | null>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
@@ -759,7 +761,7 @@ export function SettingsWorkspace({
                 type="button"
                 variant="outline"
                 disabled={signOutAllBusy}
-                onClick={handleSignOutAllSessions}
+                onClick={() => setConfirmSignOutAllOpen(true)}
                 className="w-full justify-center border-destructive/40 text-destructive hover:bg-destructive/10"
               >
                 {signOutAllBusy ? (
@@ -773,6 +775,39 @@ export function SettingsWorkspace({
           </CardContent>
         </Card>
       </div>
+
+      <Modal
+        open={confirmSignOutAllOpen}
+        onClose={() => {
+          if (!signOutAllBusy) setConfirmSignOutAllOpen(false);
+        }}
+        title="Sign out of all devices?"
+        description="This will end your active NxtStep session in this browser and on any signed-in mobile devices."
+      >
+        <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={signOutAllBusy}
+            onClick={() => setConfirmSignOutAllOpen(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={signOutAllBusy}
+            onClick={() => void handleSignOutAllSessions()}
+          >
+            {signOutAllBusy ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <LogOut className="size-4" />
+            )}
+            <span>{signOutAllBusy ? "Signing out..." : "Sign Out All Devices"}</span>
+          </Button>
+        </div>
+      </Modal>
     </PageTransition>
   );
 }
