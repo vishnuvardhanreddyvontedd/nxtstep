@@ -10,9 +10,9 @@ export function Card({ className, interactive = false, ...props }: CardProps) {
     <div
       data-slot="card"
       className={cn(
-        "rounded-[16px] border border-border bg-card text-card-foreground shadow-[0_1px_2px_rgba(23,23,23,0.03),0_4px_12px_rgba(23,23,23,0.02)] transition-all duration-200",
+        "rounded-[18px] border border-border bg-card text-card-foreground shadow-[0_2px_6px_rgba(23,23,23,0.04),0_10px_28px_rgba(23,23,23,0.05)] transition-all duration-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_10px_28px_rgba(0,0,0,0.34)]",
         interactive &&
-          "hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_4px_16px_rgba(23,23,23,0.06)]",
+          "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_16px_rgba(23,23,23,0.07),0_16px_36px_rgba(117,101,232,0.08)]",
         className,
       )}
       {...props}

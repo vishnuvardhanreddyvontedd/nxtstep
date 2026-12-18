@@ -37,6 +37,7 @@ import {
   ErrorState,
   Input,
   LoadingState,
+  MeshStrip,
   PrimaryButton,
   ProgressBar,
   SecondaryButton,
@@ -300,53 +301,56 @@ export default function MobileProfileScreen() {
         ) : null}
 
         {/* Identity & Level Card */}
-        <Card padding={18} style={{ gap: 14 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-            <Avatar name={displayName} src={profile?.avatarUrl} size="lg" />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text
-                style={{
-                  fontFamily: nativeFontFaces.headingSemiBold,
-                  fontSize: 18,
-                  color: colors.textPrimary,
-                }}
-              >
-                {displayName}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: nativeFontFaces.bodyRegular,
-                  fontSize: 13,
-                  color: colors.mutedText,
-                }}
-              >
-                {profile?.email ?? session?.user.email}
-              </Text>
+        <Card elevation="card" padding={0} style={{ overflow: "hidden", borderRadius: 20 }}>
+          <MeshStrip height={4} />
+          <View style={{ padding: 18, gap: 14 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+              <Avatar name={displayName} src={profile?.avatarUrl} size="lg" />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text
+                  style={{
+                    fontFamily: nativeFontFaces.headingSemiBold,
+                    fontSize: 18,
+                    color: colors.textPrimary,
+                  }}
+                >
+                  {displayName}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: nativeFontFaces.bodyRegular,
+                    fontSize: 13,
+                    color: colors.mutedText,
+                  }}
+                >
+                  {profile?.email ?? session?.user.email}
+                </Text>
+              </View>
             </View>
-          </View>
 
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text
-                style={{
-                  fontFamily: nativeFontFaces.headingSemiBold,
-                  fontSize: 13,
-                  color: colors.textPrimary,
-                }}
-              >
-                Level {levelInfo.level}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: nativeFontFaces.bodyMedium,
-                  fontSize: 12,
-                  color: colors.primary,
-                }}
-              >
-                {levelInfo.totalXp} / {levelInfo.nextLevelXp} XP
-              </Text>
+            <View style={{ gap: 6 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Text
+                  style={{
+                    fontFamily: nativeFontFaces.headingSemiBold,
+                    fontSize: 13,
+                    color: colors.textPrimary,
+                  }}
+                >
+                  Level {levelInfo.level}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: nativeFontFaces.bodyMedium,
+                    fontSize: 12,
+                    color: colors.primary,
+                  }}
+                >
+                  {levelInfo.totalXp} / {levelInfo.nextLevelXp} XP
+                </Text>
+              </View>
+              <ProgressBar value={levelInfo.progressPercent} tone="mint" />
             </View>
-            <ProgressBar value={levelInfo.progressPercent} tone="mint" />
           </View>
         </Card>
 

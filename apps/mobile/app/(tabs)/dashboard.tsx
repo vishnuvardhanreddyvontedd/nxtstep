@@ -13,6 +13,7 @@ import {
   ErrorState,
   GoalCard,
   LoadingState,
+  MeshStrip,
   PrimaryButton,
   ProgressBar,
   SecondaryButton,
@@ -154,41 +155,57 @@ export default function MobileDashboardScreen() {
           />
         }
       >
-        {/* Top Greeting Header */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-          }}
-        >
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{
-                fontFamily: nativeFontFaces.bodySemiBold,
-                fontSize: 11,
-                letterSpacing: 1.2,
-                textTransform: "uppercase",
-                color: colors.primary,
-              }}
-            >
-              Welcome back, {firstName}
-            </Text>
-            <Text
-              numberOfLines={2}
-              style={{
-                marginTop: 2,
-                fontFamily: nativeFontFaces.headingBold,
-                fontSize: 22,
-                color: colors.textPrimary,
-              }}
-            >
-              {primaryGoal ? primaryGoal.title : "Your NxtStep Workspace"}
-            </Text>
+        {/* Top Architectural Greeting Card matching Web Dashboard */}
+        <Card elevation="card" padding={0} style={{ overflow: "hidden", borderRadius: 20 }}>
+          <MeshStrip height={4} />
+          <View
+            style={{
+              padding: 18,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text
+                style={{
+                  fontFamily: nativeFontFaces.bodySemiBold,
+                  fontSize: 11,
+                  letterSpacing: 1.2,
+                  textTransform: "uppercase",
+                  color: colors.primary,
+                }}
+              >
+                Welcome back, {firstName}
+              </Text>
+              <Text
+                numberOfLines={2}
+                style={{
+                  marginTop: 3,
+                  fontFamily: nativeFontFaces.headingBold,
+                  fontSize: 21,
+                  color: colors.textPrimary,
+                }}
+              >
+                {primaryGoal ? primaryGoal.title : "Your NxtStep Workspace"}
+              </Text>
+              <Text
+                style={{
+                  marginTop: 4,
+                  fontFamily: nativeFontFaces.bodyRegular,
+                  fontSize: 12,
+                  color: colors.mutedText,
+                }}
+              >
+                {primaryGoal
+                  ? `${primaryGoal.progressPercent}% complete · Level ${levelInfo.level}`
+                  : `Level ${levelInfo.level} · ${profile?.totalXp ?? 0} XP`}
+              </Text>
+            </View>
+            <Avatar name={profile?.fullName ?? profile?.email} src={profile?.avatarUrl} size="md" />
           </View>
-          <Avatar name={profile?.fullName ?? profile?.email} src={profile?.avatarUrl} size="md" />
-        </View>
+        </Card>
 
         {errorMsg ? <ErrorState message={errorMsg} /> : null}
 

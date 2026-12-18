@@ -1,4 +1,4 @@
-import { borderRadii, elevationTokens, type CardElevation } from "@nxtstep/design-tokens";
+import { elevationTokens, type CardElevation } from "@nxtstep/design-tokens";
 import * as React from "react";
 import { View, type ViewProps } from "react-native";
 import { useMobileTheme } from "@/components/theme-provider";
@@ -22,9 +22,9 @@ export function Card({
     <View
       style={[
         {
-          borderRadius: borderRadii.card,
+          borderRadius: 18,
           borderWidth: 1,
-          borderColor: colors.border,
+          borderColor: mode === "dark" ? "#2E2E44" : colors.border,
           backgroundColor: colors.card,
           padding,
         },

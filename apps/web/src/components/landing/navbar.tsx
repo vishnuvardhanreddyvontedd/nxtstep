@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ChevronRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { NxtStepBrand } from "@/components/nxtstep-logo";
@@ -21,7 +21,7 @@ export function LandingNavbar() {
 
   return (
     <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border border-border bg-card/90 px-3.5 shadow-[0_2px_12px_rgba(23,23,23,0.04)] backdrop-blur-md sm:px-5">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border border-border/80 bg-card/85 px-3.5 shadow-[0_4px_18px_rgba(23,23,23,0.06)] backdrop-blur-lg sm:px-5">
         <Link href="/" className="focus-visible:outline-none">
           <NxtStepBrand size={28} />
         </Link>
@@ -50,8 +50,8 @@ export function LandingNavbar() {
             href="/register"
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
           >
-            Start Free
-            <ArrowUpRight className="size-3.5" />
+            <span>Start Free</span>
+            <ChevronRight className="size-3.5" />
           </Link>
         </div>
 

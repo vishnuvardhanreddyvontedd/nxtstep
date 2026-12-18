@@ -55,12 +55,15 @@ export function PricingAndCtaSection() {
               <div
                 key={plan.name}
                 className={cn(
-                  "flex flex-col justify-between rounded-[22px] border p-6 sm:p-7",
+                  "relative flex flex-col justify-between overflow-hidden rounded-[22px] border p-6 sm:p-7",
                   plan.featured
-                    ? "border-foreground/25 bg-card shadow-[0_4px_20px_rgba(23,23,23,0.05)]"
-                    : "border-border bg-card",
+                    ? "border-primary/35 bg-card shadow-[0_8px_30px_rgba(23,23,23,0.08)]"
+                    : "border-border bg-card shadow-[0_2px_12px_rgba(23,23,23,0.04)]",
                 )}
               >
+                {plan.featured ? (
+                  <div aria-hidden="true" className="nxt-mesh-strip absolute inset-x-0 top-0 h-1" />
+                ) : null}
                 <div>
                   <div className="flex items-center justify-between">
                     <h3 className="font-heading text-xl font-semibold text-foreground">
@@ -117,7 +120,8 @@ export function PricingAndCtaSection() {
       {/* High-contrast Zero-style Final CTA */}
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="rounded-[28px] bg-[#171717] px-6 py-14 text-center text-[#F7F6F2] dark:border dark:border-border dark:bg-[#1B1B27] sm:px-12 sm:py-20">
+          <div className="relative overflow-hidden rounded-[28px] bg-[#171717] px-6 py-14 text-center text-[#F7F6F2] shadow-[0_24px_60px_rgba(23,23,23,0.2)] dark:border dark:border-border dark:bg-[#1B1B27] sm:px-12 sm:py-20">
+            <div aria-hidden="true" className="nxt-mesh-strip absolute inset-x-0 top-0 h-1.5" />
             <p className="text-xs font-semibold tracking-[0.16em] text-[#B8E0D2] uppercase">
               Search. Plan. Progress.
             </p>

@@ -52,7 +52,9 @@ export function PrimaryButton({
   size = "default",
   ...props
 }: Omit<ButtonProps, "variant">) {
-  return <Button variant="default" size={size} className={className} {...props} />;
+  return (
+    <Button variant="default" size={size} className={cn("rounded-full", className)} {...props} />
+  );
 }
 
 export function SecondaryButton({
@@ -60,7 +62,9 @@ export function SecondaryButton({
   size = "default",
   ...props
 }: Omit<ButtonProps, "variant">) {
-  return <Button variant="secondary" size={size} className={className} {...props} />;
+  return (
+    <Button variant="secondary" size={size} className={cn("rounded-full", className)} {...props} />
+  );
 }
 
 export function IconButton({

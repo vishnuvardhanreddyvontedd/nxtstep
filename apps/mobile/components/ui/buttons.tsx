@@ -70,7 +70,7 @@ export function PrimaryButton({
         style={[
           {
             minHeight,
-            borderRadius: borderRadii.button,
+            borderRadius: borderRadii.full,
             backgroundColor: colors.primary,
             paddingHorizontal: size === "sm" ? 14 : 18,
             flexDirection: "row",
@@ -133,7 +133,7 @@ export function SecondaryButton({
         style={[
           {
             minHeight,
-            borderRadius: borderRadii.button,
+            borderRadius: borderRadii.full,
             backgroundColor: pressed ? colors.border : colors.elevated,
             borderWidth: 1,
             borderColor: colors.border,

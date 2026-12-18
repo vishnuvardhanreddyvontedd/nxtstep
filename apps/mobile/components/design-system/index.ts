@@ -4,6 +4,7 @@ export { Badge } from "../ui/badge";
 export { IconButton, PrimaryButton, SecondaryButton } from "../ui/buttons";
 export { Card } from "../ui/card";
 export { Input, SearchInput } from "../ui/inputs";
+export { DiagonalMeshHeader, MeshStrip } from "../ui/mesh-accent";
 export { NavigationItem } from "../ui/navigation-item";
 export { BottomSheet, Modal } from "../ui/overlays";
 export { ProgressBar, ProgressRing } from "../ui/progress";
