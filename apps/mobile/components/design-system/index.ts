@@ -1,6 +1,7 @@
 export { AchievementCard, GoalCard, RoadmapCard, StatCard, TaskCard } from "./domain-cards";
 export { Avatar } from "../ui/avatar";
 export { Badge } from "../ui/badge";
+export { MobileBentoAnalytics } from "../ui/bento-analytics";
 export { IconButton, PrimaryButton, SecondaryButton } from "../ui/buttons";
 export { Card } from "../ui/card";
 export { Input, SearchInput } from "../ui/inputs";

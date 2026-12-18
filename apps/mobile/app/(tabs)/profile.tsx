@@ -12,17 +12,13 @@ import {
 } from "@nxtstep/validation";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
 import {
-  BarChart3,
   Bell,
   CheckCircle2,
-  Flame,
   KeyRound,
   LogOut,
   Moon,
   Sun,
   Target,
-  TrendingUp,
-  Trophy,
   UserCog,
 } from "lucide-react-native";
 import * as React from "react";
@@ -38,11 +34,11 @@ import {
   Input,
   LoadingState,
   MeshStrip,
+  MobileBentoAnalytics,
   PrimaryButton,
   ProgressBar,
   SecondaryButton,
   SectionHeader,
-  StatCard,
 } from "@/components/design-system";
 import { useMobileTheme, type MobileThemePreference } from "@/components/theme-provider";
 import { useMobileAuth } from "@/lib/auth-context";
@@ -261,8 +257,6 @@ export default function MobileProfileScreen() {
 
   const displayName = profile?.fullName ?? session?.user.email ?? "Builder";
   const levelInfo = getLevelProgress(profile?.totalXp ?? 0);
-  const weeklyBars = progress?.weeklyActivity ?? [];
-  const maxWeeklyTasks = Math.max(1, ...weeklyBars.map((d) => d.tasksCompleted));
   const unlockedCount = progress?.achievements.filter((a) => a.unlocked).length ?? 0;
 
   return (
@@ -354,126 +348,12 @@ export default function MobileProfileScreen() {
           </View>
         </Card>
 
-        {/* Core Progress Stats */}
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <StatCard
-              label="Current Streak"
-              value={`${profile?.currentStreak ?? 0}d`}
-              hint={`Longest: ${profile?.longestStreak ?? 0}d`}
-              icon={<Flame size={16} color={colors.warning} />}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <StatCard
-              label="30d Consistency"
-              value={`${progress?.consistency30.consistencyRatePercent ?? 0}%`}
-              hint={`${progress?.consistency30.activeDays ?? 0}/30 active days`}
-              tone="progress"
-              icon={<TrendingUp size={16} color={colors.success} />}
-            />
-          </View>
-        </View>
-
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <StatCard
-              label="Total XP"
-              value={profile?.totalXp ?? 0}
-              hint={`${profile?.dailyMinutesAvailable ?? 60}m/day target`}
-              icon={<Trophy size={16} color={colors.primary} />}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <StatCard
-              label="Tasks Completed"
-              value={progress?.goalSummary.completedTasks ?? 0}
-              hint={`${progress?.goalSummary.taskCompletionRatePercent ?? 0}% completion`}
-              icon={<CheckCircle2 size={16} color={colors.primary} />}
-            />
-          </View>
-        </View>
-
-        {/* 7-Day Activity Bar Chart */}
-        <Card padding={16} style={{ gap: 12 }}>
-          <View
-            style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
-          >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <BarChart3 size={16} color={colors.primary} />
-              <Text
-                style={{
-                  fontFamily: nativeFontFaces.headingSemiBold,
-                  fontSize: 15,
-                  color: colors.textPrimary,
-                }}
-              >
-                7-Day Activity
-              </Text>
-            </View>
-            <Badge
-              label={`${weeklyBars.reduce((sum, item) => sum + item.tasksCompleted, 0)} tasks`}
-              tone="default"
-            />
-          </View>
-
-          {loadingProgress && weeklyBars.length === 0 ? (
-            <LoadingState rows={1} />
-          ) : (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "flex-end",
-                justifyContent: "space-between",
-                height: 112,
-                paddingTop: 10,
-                gap: 8,
-              }}
-            >
-              {weeklyBars.map((day) => {
-                const barHeight =
-                  day.tasksCompleted > 0
-                    ? Math.max(12, Math.round((day.tasksCompleted / maxWeeklyTasks) * 72))
-                    : 4;
-                return (
-                  <View
-                    key={day.date}
-                    style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", gap: 6 }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: nativeFontFaces.bodyMedium,
-                        fontSize: 10,
-                        color: day.tasksCompleted > 0 ? colors.primary : colors.mutedText,
-                      }}
-                    >
-                      {day.tasksCompleted}
-                    </Text>
-                    <View
-                      style={{
-                        width: "100%",
-                        maxWidth: 26,
-                        height: barHeight,
-                        borderRadius: 6,
-                        backgroundColor: day.tasksCompleted > 0 ? colors.primary : colors.border,
-                      }}
-                    />
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        fontFamily: nativeFontFaces.bodyRegular,
-                        fontSize: 10,
-                        color: colors.mutedText,
-                      }}
-                    >
-                      {day.label.split(" ")[1] ?? day.label}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          )}
-        </Card>
+        {/* Bento Analytics Overview matching Web Analytics */}
+        {loadingProgress && !progress ? (
+          <LoadingState rows={3} />
+        ) : progress ? (
+          <MobileBentoAnalytics profile={profile} levelInfo={levelInfo} progress={progress} />
+        ) : null}
 
         {/* Achievements */}
         <View style={{ gap: 10 }}>
