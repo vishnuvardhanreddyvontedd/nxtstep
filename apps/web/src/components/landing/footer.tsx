@@ -25,6 +25,9 @@ export function LandingFooter() {
             <a href="#preview" className="transition-colors hover:text-foreground">
               Web &amp; Mobile
             </a>
+            <a href="#how-to-use" className="transition-colors hover:text-foreground">
+              How to Use
+            </a>
             <a href="#features" className="transition-colors hover:text-foreground">
               Features
             </a>

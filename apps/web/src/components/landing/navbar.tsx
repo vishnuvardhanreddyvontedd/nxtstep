@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "#roadmap-demo", label: "Curriculum" },
   { href: "#preview", label: "Product" },
+  { href: "#how-to-use", label: "How to Use" },
   { href: "#features", label: "System" },
   { href: "#mentor", label: "Mentor" },
   { href: "#pricing", label: "Pricing" },
@@ -25,7 +26,7 @@ export function LandingNavbar() {
           <NxtStepBrand size={28} />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
