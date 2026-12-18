@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 import { NxtStepBrand } from "@/components/nxtstep-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { PendingLink } from "@/components/ui/pending-link";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -40,19 +41,19 @@ export function LandingNavbar() {
 
         <div className="hidden items-center gap-2 md:flex">
           <ThemeToggle />
-          <Link
+          <PendingLink
             href="/login"
-            className="inline-flex h-9 items-center rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
           >
             Log in
-          </Link>
-          <Link
+          </PendingLink>
+          <PendingLink
             href="/register"
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
           >
             <span>Start Free</span>
             <ChevronRight className="size-3.5" />
-          </Link>
+          </PendingLink>
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
@@ -85,20 +86,20 @@ export function LandingNavbar() {
               </a>
             ))}
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
-              <Link
+              <PendingLink
                 href="/login"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-full border border-border text-sm font-medium text-foreground"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border text-sm font-medium text-foreground"
               >
                 Log in
-              </Link>
-              <Link
+              </PendingLink>
+              <PendingLink
                 href="/register"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-full bg-foreground text-sm font-medium text-background"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-foreground text-sm font-medium text-background"
               >
                 Start Free
-              </Link>
+              </PendingLink>
             </div>
           </nav>
         </div>

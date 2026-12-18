@@ -62,6 +62,7 @@ export default function MobileRegisterScreen() {
 
       if (error) {
         setErrorMsg(error.message);
+        setSubmitting(false);
         return;
       }
 
@@ -70,9 +71,9 @@ export default function MobileRegisterScreen() {
         return;
       }
       setSentNotice(true);
+      setSubmitting(false);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Registration failed.");
-    } finally {
       setSubmitting(false);
     }
   };
@@ -97,13 +98,13 @@ export default function MobileRegisterScreen() {
 
       if (error) {
         setErrorMsg(error.message);
+        setVerifyingOtp(false);
         return;
       }
 
       router.replace("/onboarding" as Href);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not verify code.");
-    } finally {
       setVerifyingOtp(false);
     }
   };

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, Clock } from "lucide-react";
-import Link from "next/link";
+import { PendingLink } from "@/components/ui/pending-link";
 import * as React from "react";
 import { ProgressBar, ProgressRing } from "@/components/design-system";
 import { cn } from "@/lib/utils";
@@ -400,13 +400,13 @@ export function InteractiveRoadmapDemo() {
                   {totalDone}/{allTasks.length} steps
                 </span>
               </div>
-              <Link
+              <PendingLink
                 href="/register"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground transition-colors hover:text-primary"
               >
                 Create your custom roadmap
                 <ArrowRight className="size-3.5" />
-              </Link>
+              </PendingLink>
             </div>
           </div>
         </div>

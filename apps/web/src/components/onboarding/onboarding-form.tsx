@@ -33,6 +33,7 @@ const TIME_PRESETS = [30, 60, 90, 120] as const;
 export function OnboardingForm({ initialFullName }: { initialFullName: string | null }) {
   const router = useRouter();
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [redirecting, setRedirecting] = React.useState(false);
   const defaultTargetDate = React.useMemo(() => addDaysToIsoDate(toIsoDate(), 90), []);
 
   const {
@@ -67,6 +68,7 @@ export function OnboardingForm({ initialFullName }: { initialFullName: string | 
       return;
     }
 
+    setRedirecting(true);
     router.push("/dashboard");
     router.refresh();
   };
@@ -238,12 +240,12 @@ export function OnboardingForm({ initialFullName }: { initialFullName: string | 
             variant="default"
             size="lg"
             className="w-full"
-            disabled={isSubmitting}
+            disabled={isSubmitting || redirecting}
           >
-            {isSubmitting ? (
+            {isSubmitting || redirecting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Saving profile...
+                {redirecting ? "Opening dashboard..." : "Saving profile..."}
               </>
             ) : (
               <>

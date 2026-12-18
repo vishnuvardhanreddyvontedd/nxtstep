@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterInput } from "@nxtstep/validation";
 import { ArrowRight, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { PendingLink } from "@/components/ui/pending-link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -17,6 +17,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = React.useState(false);
+  const [redirecting, setRedirecting] = React.useState(false);
 
   const {
     register,
@@ -55,6 +56,7 @@ export default function RegisterPage() {
     }
 
     if (data.session) {
+      setRedirecting(true);
       router.push("/onboarding");
       router.refresh();
       return;
@@ -75,12 +77,12 @@ export default function RegisterPage() {
         {confirmationSent ? (
           <div className="space-y-4">
             <SuccessBanner message="Check your inbox to confirm your email address, then sign in to start onboarding." />
-            <Link
+            <PendingLink
               href="/login"
-              className="block text-center text-sm font-medium text-primary hover:underline"
+              className="inline-flex w-full items-center justify-center gap-1.5 text-sm font-medium text-primary hover:underline"
             >
               Go to Log in
-            </Link>
+            </PendingLink>
           </div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -149,11 +151,16 @@ export default function RegisterPage() {
               ) : null}
             </div>
 
-            <Button type="submit" variant="default" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? (
+            <Button
+              type="submit"
+              variant="default"
+              className="w-full"
+              disabled={isSubmitting || redirecting}
+            >
+              {isSubmitting || redirecting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Creating account...
+                  {redirecting ? "Opening onboarding..." : "Creating account..."}
                 </>
               ) : (
                 <>
@@ -167,9 +174,12 @@ export default function RegisterPage() {
 
         <p className="mt-5 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-primary hover:underline">
+          <PendingLink
+            href="/login"
+            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+          >
             Log in
-          </Link>
+          </PendingLink>
         </p>
       </CardContent>
     </Card>

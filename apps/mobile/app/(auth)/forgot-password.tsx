@@ -121,13 +121,13 @@ export default function MobileForgotPasswordScreen() {
 
       if (updateError) {
         setErrorMsg(updateError.message);
+        setBusy(false);
         return;
       }
 
       router.replace("/" as Href);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to update password.");
-    } finally {
       setBusy(false);
     }
   };

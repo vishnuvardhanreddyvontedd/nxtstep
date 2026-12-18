@@ -49,13 +49,13 @@ export default function MobileLoginScreen() {
 
       if (error) {
         setErrorMsg(error.message);
+        setSubmitting(false);
         return;
       }
 
       router.replace("/" as Href);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Sign-in failed.");
-    } finally {
       setSubmitting(false);
     }
   };

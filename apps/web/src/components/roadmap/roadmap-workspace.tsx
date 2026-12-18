@@ -31,7 +31,6 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -43,6 +42,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  PendingLink,
   EmptyState,
   ErrorState,
   Input,
@@ -887,12 +887,12 @@ export function RoadmapWorkspace({
               totalEstimatedDays: totalEstimatedDays > 0 ? totalEstimatedDays : undefined,
             }}
             action={
-              <Link
+              <PendingLink
                 href={`/tasks?goalId=${selectedRoadmap.goal.id}`}
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
                 Open Tasks
-              </Link>
+              </PendingLink>
             }
           />
 

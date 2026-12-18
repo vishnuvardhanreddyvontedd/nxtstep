@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Bot, CheckCircle2, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { PendingLink } from "@/components/ui/pending-link";
 import * as React from "react";
 import { SectionHeader } from "@/components/design-system";
 import { cn } from "@/lib/utils";
@@ -124,13 +124,13 @@ export function HowItWorksSection() {
               </div>
 
               <div className="pt-1">
-                <Link
+                <PendingLink
                   href="/register"
                   className="inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
                 >
                   Start with your own mentor
                   <ArrowRight className="size-4" />
-                </Link>
+                </PendingLink>
               </div>
             </div>
 

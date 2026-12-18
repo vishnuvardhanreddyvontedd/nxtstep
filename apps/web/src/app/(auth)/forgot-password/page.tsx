@@ -79,12 +79,14 @@ export default function ForgotPasswordPage() {
 
       if (error) {
         setServerError(error.message);
+        setVerifying(false);
         return;
       }
 
       router.push("/reset-password");
       router.refresh();
-    } finally {
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : "Could not verify code.");
       setVerifying(false);
     }
   };

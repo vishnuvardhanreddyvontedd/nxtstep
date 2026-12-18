@@ -1,6 +1,6 @@
 import { APP_NAME, APP_TAGLINE } from "@nxtstep/shared";
-import Link from "next/link";
 import { NxtStepBrand } from "@/components/nxtstep-logo";
+import { PendingLink } from "@/components/ui/pending-link";
 
 export function LandingFooter() {
   return (
@@ -45,15 +45,24 @@ export function LandingFooter() {
             Account
           </p>
           <div className="flex flex-col gap-2 text-muted-foreground">
-            <Link href="/register" className="transition-colors hover:text-foreground">
+            <PendingLink
+              href="/register"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
               Create account
-            </Link>
-            <Link href="/login" className="transition-colors hover:text-foreground">
+            </PendingLink>
+            <PendingLink
+              href="/login"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
               Log in
-            </Link>
-            <Link href="/dashboard" className="transition-colors hover:text-foreground">
+            </PendingLink>
+            <PendingLink
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
               Dashboard
-            </Link>
+            </PendingLink>
           </div>
         </div>
       </div>

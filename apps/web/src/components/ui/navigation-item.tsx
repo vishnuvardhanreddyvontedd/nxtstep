@@ -1,4 +1,7 @@
-import Link from "next/link";
+"use client";
+
+import { Loader2 } from "lucide-react";
+import Link, { useLinkStatus } from "next/link";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +13,36 @@ export interface NavigationItemProps {
   badge?: string | number;
   onClick?: () => void;
   className?: string;
+}
+
+function NavigationItemContent({
+  label,
+  icon,
+  active,
+  badge,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  active: boolean;
+  badge?: string | number;
+}) {
+  const { pending } = useLinkStatus();
+
+  return (
+    <>
+      <span className="flex items-center gap-3">
+        <span className={cn("shrink-0", pending && "text-primary")}>{icon}</span>
+        <span className={cn(pending && !active && "font-medium text-foreground")}>{label}</span>
+      </span>
+      {pending ? (
+        <Loader2 className="size-3.5 shrink-0 animate-spin text-primary" aria-hidden="true" />
+      ) : badge !== undefined ? (
+        <span className="rounded-full bg-elevated px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+          {badge}
+        </span>
+      ) : null}
+    </>
+  );
 }
 
 export function NavigationItem({
@@ -34,15 +67,7 @@ export function NavigationItem({
         className,
       )}
     >
-      <span className="flex items-center gap-3">
-        <span className="shrink-0">{icon}</span>
-        <span>{label}</span>
-      </span>
-      {badge !== undefined ? (
-        <span className="rounded-full bg-elevated px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
-          {badge}
-        </span>
-      ) : null}
+      <NavigationItemContent label={label} icon={icon} active={active} badge={badge} />
     </Link>
   );
 }

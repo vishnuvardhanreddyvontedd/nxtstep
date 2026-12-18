@@ -10,7 +10,6 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TodayTasksCard } from "@/components/dashboard/today-tasks-card";
 import { WeeklyActivityChart } from "@/components/dashboard/weekly-activity-chart";
@@ -23,6 +22,7 @@ import {
   CardTitle,
   EmptyState,
   PageTransition,
+  PendingLink,
   ProgressBar,
   StatCard,
   buttonVariants,
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <Link
+          <PendingLink
             href="/roadmap"
             className={buttonVariants({
               variant: "default",
@@ -77,8 +77,8 @@ export default async function DashboardPage() {
           >
             <Map className="size-4" />
             AI Roadmap
-          </Link>
-          <Link
+          </PendingLink>
+          <PendingLink
             href="/goals"
             className={buttonVariants({
               variant: "outline",
@@ -88,7 +88,7 @@ export default async function DashboardPage() {
           >
             <Target className="size-4" />
             Manage Goals
-          </Link>
+          </PendingLink>
         </div>
       </div>
 
@@ -146,10 +146,17 @@ export default async function DashboardPage() {
                   ? `Focused on "${primaryGoal.title}". Ask your AI Mentor for technical explanations, debugging help, or next actions tailored to your roadmap.`
                   : "Create a goal or generate a roadmap to unlock goal-aware AI Mentor recommendations."}
               </p>
-              <Link href="/mentor" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <PendingLink
+                href="/mentor"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "rounded-full",
+                })}
+              >
                 Open AI Mentor
                 <ArrowRight className="size-3.5" />
-              </Link>
+              </PendingLink>
             </CardContent>
           </Card>
         </div>
@@ -161,9 +168,12 @@ export default async function DashboardPage() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle>Active Goals</CardTitle>
-              <Link href="/goals" className="text-xs font-medium text-primary hover:underline">
+              <PendingLink
+                href="/goals"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
                 View all
-              </Link>
+              </PendingLink>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -196,9 +206,12 @@ export default async function DashboardPage() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle>Upcoming Milestones</CardTitle>
-              <Link href="/roadmap" className="text-xs font-medium text-primary hover:underline">
+              <PendingLink
+                href="/roadmap"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
                 Roadmap
-              </Link>
+              </PendingLink>
             </div>
           </CardHeader>
           <CardContent className="space-y-2.5">
@@ -231,9 +244,12 @@ export default async function DashboardPage() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle>Recent Activity</CardTitle>
-              <Link href="/analytics" className="text-xs font-medium text-primary hover:underline">
+              <PendingLink
+                href="/analytics"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
                 Analytics
-              </Link>
+              </PendingLink>
             </div>
           </CardHeader>
           <CardContent className="space-y-2.5">

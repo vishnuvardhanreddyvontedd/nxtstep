@@ -299,9 +299,9 @@ export function SettingsWorkspace({
     setSignOutAllBusy(true);
     const supabase = createSupabaseBrowserClient();
     const { error } = await supabase.auth.signOut({ scope: "global" });
-    setSignOutAllBusy(false);
 
     if (error) {
+      setSignOutAllBusy(false);
       setErrorMessage(error.message);
       return;
     }

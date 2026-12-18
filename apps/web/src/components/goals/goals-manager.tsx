@@ -15,7 +15,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -31,6 +30,7 @@ import {
   GoalCard,
   Input,
   PageTransition,
+  PendingLink,
   PrimaryButton,
   SectionHeader,
   SuccessBanner,
@@ -336,13 +336,13 @@ export function GoalsManager({ initialGoals }: { initialGoals: Goal[] }) {
                 }}
                 actions={
                   <div className="flex w-full flex-wrap items-center gap-2">
-                    <Link
+                    <PendingLink
                       href={`/roadmap?goalId=${goal.id}`}
                       className={buttonVariants({ variant: "outline", size: "sm" })}
                     >
                       <Map className="size-3.5" />
                       Roadmap
-                    </Link>
+                    </PendingLink>
 
                     <Button
                       variant="outline"
@@ -433,12 +433,12 @@ export function GoalsManager({ initialGoals }: { initialGoals: Goal[] }) {
 
       <div className="rounded-[16px] border border-border bg-card p-4 text-xs text-muted-foreground">
         Want AI to break down one of these goals into weekly milestones and daily tasks?{" "}
-        <Link
+        <PendingLink
           href="/roadmap"
           className={cn(buttonVariants({ variant: "link", size: "sm" }), "px-1")}
         >
           Open AI Roadmap Generator
-        </Link>
+        </PendingLink>
       </div>
     </PageTransition>
   );
