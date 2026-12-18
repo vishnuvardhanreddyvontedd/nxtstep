@@ -16,7 +16,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
-import { Avatar, Button, NavigationItem, ProgressBar } from "@/components/design-system";
+import { Avatar, Button, Modal, NavigationItem, ProgressBar } from "@/components/design-system";
 import { NxtStepBrand } from "@/components/nxtstep-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -44,6 +44,7 @@ export function DashboardShell({
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = React.useState(false);
   const lastSyncRef = React.useRef<number>(0);
 
   React.useEffect(() => {
@@ -199,7 +200,7 @@ export function DashboardShell({
           <Button
             variant="ghost"
             className="w-full justify-start"
-            onClick={handleSignOut}
+            onClick={() => setConfirmSignOutOpen(true)}
             disabled={signingOut}
           >
             <LogOut className="size-4" />
@@ -236,7 +237,7 @@ export function DashboardShell({
               variant="outline"
               size="sm"
               className="lg:hidden"
-              onClick={handleSignOut}
+              onClick={() => setConfirmSignOutOpen(true)}
               disabled={signingOut}
             >
               <LogOut className="size-3.5" />
@@ -255,6 +256,35 @@ export function DashboardShell({
 
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
+
+      <Modal
+        open={confirmSignOutOpen}
+        onClose={() => {
+          if (!signingOut) setConfirmSignOutOpen(false);
+        }}
+        title="Log out of NxtStep?"
+        description="You will need to sign back in to access your roadmap, daily tasks, and AI Mentor."
+      >
+        <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={signingOut}
+            onClick={() => setConfirmSignOutOpen(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={signingOut}
+            onClick={() => void handleSignOut()}
+          >
+            <LogOut className="size-4" />
+            <span>{signingOut ? "Signing out..." : "Confirm Log out"}</span>
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

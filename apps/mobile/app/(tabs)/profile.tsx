@@ -85,6 +85,7 @@ export default function MobileProfileScreen() {
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [statusMsg, setStatusMsg] = React.useState<string | null>(null);
   const [signingOut, setSigningOut] = React.useState(false);
+  const [signOutSheetOpen, setSignOutSheetOpen] = React.useState(false);
 
   // Edit Profile Sheet State
   const [profileSheetOpen, setProfileSheetOpen] = React.useState(false);
@@ -598,7 +599,7 @@ export default function MobileProfileScreen() {
             size="lg"
             loading={signingOut}
             icon={<LogOut size={16} color={colors.error} />}
-            onPress={handleSignOut}
+            onPress={() => setSignOutSheetOpen(true)}
           />
         </View>
       </ScrollView>
@@ -795,6 +796,31 @@ export default function MobileProfileScreen() {
             label="Update Password"
             loading={savingPassword}
             onPress={handleSavePassword}
+          />
+        </View>
+      </BottomSheet>
+
+      {/* Confirm Sign Out Sheet */}
+      <BottomSheet
+        visible={signOutSheetOpen}
+        onClose={() => {
+          if (!signingOut) setSignOutSheetOpen(false);
+        }}
+        title="Log out of NxtStep?"
+        description="You will need to sign back in to access your roadmap, daily tasks, and AI Mentor."
+      >
+        <View style={{ gap: 10, paddingBottom: 14 }}>
+          <PrimaryButton
+            label={signingOut ? "Signing out..." : "Confirm Log out"}
+            loading={signingOut}
+            icon={<LogOut size={16} color={colors.primaryForeground} />}
+            onPress={handleSignOut}
+            style={{ backgroundColor: colors.error }}
+          />
+          <SecondaryButton
+            label="Cancel"
+            disabled={signingOut}
+            onPress={() => setSignOutSheetOpen(false)}
           />
         </View>
       </BottomSheet>
