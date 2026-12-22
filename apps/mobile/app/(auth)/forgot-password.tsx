@@ -1,6 +1,7 @@
 import { nativeFontFaces } from "@nxtstep/design-tokens";
 import { forgotPasswordSchema, resetPasswordSchema } from "@nxtstep/validation";
-import { useRouter, type Href } from "expo-router";
+import * as Linking from "expo-linking";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import * as React from "react";
 import { Keyboard, ScrollView, Text, View, type TextInput } from "react-native";
@@ -16,10 +17,13 @@ import {
 } from "@/components/design-system";
 import { useMobileTheme } from "@/components/theme-provider";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
+import { consumeAuthDeepLink } from "@/lib/recovery-link";
 import { getMobileSupabaseClient } from "@/lib/supabase";
 
 export default function MobileForgotPasswordScreen() {
   const router = useRouter();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const incomingUrl = Linking.useURL();
   const { colors } = useMobileTheme();
   const insets = useSafeAreaInsets();
   const { keyboardInset, onContainerLayout } = useKeyboardInset();
@@ -28,13 +32,42 @@ export default function MobileForgotPasswordScreen() {
   const confirmRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const [email, setEmail] = React.useState("");
-  const [step, setStep] = React.useState<"request" | "verify" | "reset">("request");
+  const [step, setStep] = React.useState<"request" | "verify" | "reset">(
+    mode === "reset" ? "reset" : "request",
+  );
   const [otpCode, setOtpCode] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [infoMsg, setInfoMsg] = React.useState<string | null>(null);
+  const handledUrlRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!incomingUrl || handledUrlRef.current === incomingUrl) {
+      return;
+    }
+    handledUrlRef.current = incomingUrl;
+
+    let active = true;
+    void (async () => {
+      const result = await consumeAuthDeepLink(incomingUrl);
+      if (!active) return;
+      if (result.error) {
+        setErrorMsg(result.error);
+        return;
+      }
+      if (result.handled && result.isRecovery) {
+        setErrorMsg(null);
+        setInfoMsg("Recovery link verified. Choose a new password below.");
+        setStep("reset");
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [incomingUrl]);
 
   const handleSendResetEmail = async () => {
     Keyboard.dismiss();
@@ -50,7 +83,10 @@ export default function MobileForgotPasswordScreen() {
     setBusy(true);
     try {
       const supabase = getMobileSupabaseClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email);
+      const redirectTo = Linking.createURL("/forgot-password");
+      const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+        redirectTo,
+      });
       if (error) {
         setErrorMsg(error.message);
         return;

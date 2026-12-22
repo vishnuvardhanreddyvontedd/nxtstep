@@ -12,7 +12,8 @@ import {
 } from "@expo-google-fonts/space-grotesk";
 import { lightThemeColors } from "@nxtstep/design-tokens";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import * as Linking from "expo-linking";
+import { Stack, useRouter, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -20,12 +21,29 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { MobileThemeProvider, useMobileTheme } from "@/components/theme-provider";
 import { MobileAuthProvider, useMobileAuth } from "@/lib/auth-context";
 import { fetchMobileUserPreferences } from "@/lib/data";
+import { consumeAuthDeepLink } from "@/lib/recovery-link";
 
 function RootNavigator() {
+  const router = useRouter();
+  const incomingUrl = Linking.useURL();
   const { mode, colors, setPreference } = useMobileTheme();
   const { session } = useMobileAuth();
   const syncedUserIdRef = React.useRef<string | null>(null);
+  const lastHandledUrlRef = React.useRef<string | null>(null);
   const userId = session?.user.id ?? null;
+
+  React.useEffect(() => {
+    if (!incomingUrl || lastHandledUrlRef.current === incomingUrl) {
+      return;
+    }
+    lastHandledUrlRef.current = incomingUrl;
+
+    void consumeAuthDeepLink(incomingUrl).then((result) => {
+      if (result.handled && result.isRecovery && !result.error) {
+        router.replace("/(auth)/forgot-password?mode=reset" as Href);
+      }
+    });
+  }, [incomingUrl, router]);
 
   React.useEffect(() => {
     if (!userId || syncedUserIdRef.current === userId) {
