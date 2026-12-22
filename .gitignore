@@ -18,8 +18,11 @@ next-env.d.ts
 # Expo / React Native
 apps/mobile/.expo/
 apps/mobile/.expo-verify/
+apps/mobile/android/
+apps/mobile/ios/
 apps/mobile/dist/
 apps/mobile/web-build/
+*.apk
 *.jks
 *.p8
 *.p12
